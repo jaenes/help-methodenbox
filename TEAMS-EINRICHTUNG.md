@@ -48,6 +48,7 @@ Alle anderen gelten als Schüler:innen. Notiere die **Objekt-IDs** beider Gruppe
 3. **API-Berechtigungen → Microsoft Graph → Delegiert:**
    - `User.Read`
    - `Sites.ReadWrite.All`
+   - `Sites.Manage.All` – nur zum Anlegen der Listen auf der Einrichten-Seite; die Methodenbox fordert sie sonst nicht an
 
    Danach **Administratorzustimmung erteilen**.
 

@@ -173,20 +173,27 @@ async function anmelden() {
   P.gruppenGeprueft = [...gruppen].filter(id => gesucht.includes(id));
 }
 
-async function token() {
-  try { return (await pca.acquireTokenSilent({ scopes: SCOPES, account: konto })).accessToken; }
+/* Listen anlegen braucht Sites.Manage.All – nur auf der Einrichten-Seite angefordert */
+const SCOPES_EINRICHTEN = ['Sites.Manage.All'];
+async function token(scopes = SCOPES) {
+  try { return (await pca.acquireTokenSilent({ scopes, account: konto })).accessToken; }
   catch (e) {
-    if (imTeams) return (await pca.acquireTokenPopup({ scopes: SCOPES })).accessToken;
-    await pca.acquireTokenRedirect({ scopes: SCOPES, account: konto }); return new Promise(() => {});
+    if (imTeams) return (await pca.acquireTokenPopup({ scopes })).accessToken;
+    await pca.acquireTokenRedirect({ scopes, account: konto, redirectStartPage: location.href }); return new Promise(() => {});
   }
 }
 async function graph(pfad, opt = {}) {
+  const { scopes, ...rest } = opt;
   const r = await fetch(pfad.startsWith('http') ? pfad : GRAPH + pfad, {
-    ...opt, headers: { Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json', Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly', ...(opt.headers || {}) },
+    ...rest, headers: { Authorization: 'Bearer ' + await token(scopes), 'Content-Type': 'application/json', Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly', ...(rest.headers || {}) },
   });
   if (r.status === 204) return null;
   const daten = await r.json().catch(() => null);
-  if (!r.ok) throw new Fehler(`Microsoft Graph: ${daten?.error?.message || r.status}`, false, r.status);
+  if (!r.ok) {
+    const text = daten?.error?.message || r.status;
+    const tipp = r.status === 403 && scopes === SCOPES_EINRICHTEN ? ' – In der App-Registrierung fehlt vermutlich die Berechtigung Sites.Manage.All (mit Administratorzustimmung), oder du bist nicht Besitzer:in der SharePoint-Seite.' : '';
+    throw new Fehler(`Microsoft Graph: ${text}${tipp}`, false, r.status);
+  }
   return daten;
 }
 async function alleSeiten(pfad) {
@@ -372,7 +379,7 @@ P.legeListenAn = async (log) => {
   for (const [k, spalten] of Object.entries(SPALTEN)) {
     delete listenIds[k];
     if (await liste(k)) { log(`✓ Liste „${P.config.listen[k]}“ ist schon da`); continue; }
-    await graph(`/sites/${s}/lists`, { method: 'POST', body: JSON.stringify({ displayName: P.config.listen[k], columns: spalten, list: { template: 'genericList' } }) });
+    await graph(`/sites/${s}/lists`, { method: 'POST', scopes: SCOPES_EINRICHTEN, body: JSON.stringify({ displayName: P.config.listen[k], columns: spalten, list: { template: 'genericList' } }) });
     delete listenIds[k];
     log(`＋ Liste „${P.config.listen[k]}“ angelegt`);
   }
