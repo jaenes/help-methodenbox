@@ -880,6 +880,7 @@ window.addEventListener('hashchange', () => {
     $('#extern')?.addEventListener('click', () => P.oeffneExtern(P.appUrl()));
     return;
   }
+  if (P.modus === 'm365') zustand.rolle = P.rolleMax; // nach der Anmeldung in der eigenen Rolle starten
   rollenwahlEinrichten();
   if (P.hinweise.length && P.rolleMax === 'redaktion') setTimeout(() => toast(P.hinweise[0]), 400);
   route();
