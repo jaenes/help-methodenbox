@@ -1,0 +1,27 @@
+{
+  "_hinweis": "Solange clientId leer ist, läuft die Methodenbox im Demo-Modus (Speicherung nur im Browser). Ausfüllen nach TEAMS-EINRICHTUNG.md.",
+  "appUrl": "https://jaenes.github.io/help-methodenbox/",
+  "tenantId": "",
+  "clientId": "",
+  "sharepoint": {
+    "host": "",
+    "pfad": "/sites/Methodenbox"
+  },
+  "listen": {
+    "methoden": "Methoden",
+    "reflexionen": "Reflexionen",
+    "tipps": "Tipps",
+    "raster": "Raster"
+  },
+  "gruppen": {
+    "lehrkraefte": "",
+    "redaktion": ""
+  },
+  "teams": {
+    "appId": "",
+    "version": "1.0.0",
+    "entwickler": "HeLP-Team",
+    "kurzname": "Methodenbox",
+    "langname": "HeLP Methodenbox"
+  }
+}

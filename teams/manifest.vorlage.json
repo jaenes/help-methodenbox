@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "{{version}}",
+  "id": "{{appId}}",
+  "developer": {
+    "name": "{{entwickler}}",
+    "websiteUrl": "{{appUrl}}",
+    "privacyUrl": "{{appUrl}}datenschutz.html",
+    "termsOfUseUrl": "{{appUrl}}datenschutz.html"
+  },
+  "name": {
+    "short": "{{kurzname}}",
+    "full": "{{langname}}"
+  },
+  "description": {
+    "short": "Methodenkarten, Bewertungsraster und Reflexion für HeLP-Handlungsprodukte",
+    "full": "Die HeLP Methodenbox sammelt Methodenkarten mit Anleitung, Tools und Tipps. Lehrkräfte geben im Klassenteam frei, aus welchen Handlungsprodukten die Klasse wählen darf, passen Bewertungsraster an und exportieren sie als PDF oder CSV. Schülerinnen und Schüler reflektieren Methoden anonym."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#FE0176",
+  "staticTabs": [
+    {
+      "entityId": "methodenbox",
+      "name": "Methoden",
+      "contentUrl": "{{appUrl}}?teams=1#/",
+      "websiteUrl": "{{appUrl}}",
+      "scopes": ["personal"]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "{{appUrl}}?teams=1#/konfig",
+      "canUpdateConfiguration": true,
+      "scopes": ["team", "groupChat"],
+      "context": ["channelTab", "privateChatTab", "meetingChatTab"]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["{{domain}}"]
+}
