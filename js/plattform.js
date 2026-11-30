@@ -50,7 +50,8 @@ const cache = { methoden: [], reflexionen: [], tipps: [], raster: {}, eigeneMeth
 P.start = async (meldung = () => {}) => {
   try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) P.config = await r.json(); } catch { /* file:// oder offline */ }
   const c = P.config || {};
-  P.modus = c.clientId && c.tenantId && c.sharepoint?.host ? 'm365' : 'demo';
+  // ?demo=1 erzwingt den Demo-Modus (zum Testen, ohne Anmeldung)
+  P.modus = c.clientId && c.tenantId && c.sharepoint?.host && url.searchParams.get('demo') !== '1' ? 'm365' : 'demo';
 
   if (imTeams) { meldung('Verbinde mit Teams …'); await teamsStart(); }
 
@@ -371,6 +372,10 @@ P.einrichtungsStatus = async () => {
   for (const k of Object.keys(SPALTEN)) { delete listenIds[k]; status[k] = { name: P.config.listen[k], vorhanden: !!await liste(k) }; }
   const m = await eintraege('methoden');
   status.anzahlMethoden = m ? m.length : 0;
+  // Methoden, deren Vorlage (js/daten.js) sich vom Stand in SharePoint unterscheidet
+  const inSp = Object.fromEntries((m || []).map(e => [feld(e, 'MethodeId'), feld(e, 'Daten')]));
+  const norm = t => { try { return JSON.stringify(JSON.parse(t)); } catch { return ''; } };
+  status.abweichend = window.METHODEN.filter(v => inSp[v.id] && norm(inSp[v.id]) !== JSON.stringify(v));
   status.siteId = s;
   return status;
 };
@@ -382,6 +387,16 @@ P.legeListenAn = async (log) => {
     await graph(`/sites/${s}/lists`, { method: 'POST', scopes: SCOPES_EINRICHTEN, body: JSON.stringify({ displayName: P.config.listen[k], columns: spalten, list: { template: 'genericList' } }) });
     delete listenIds[k];
     log(`＋ Liste „${P.config.listen[k]}“ angelegt`);
+  }
+};
+P.aktualisiereAusVorlage = async (ids, log) => {
+  const s = await site(), l = await liste('methoden');
+  const items = (await eintraege('methoden')) || [];
+  for (const id of ids) {
+    const v = window.METHODEN.find(x => x.id === id), e = items.find(x => feld(x, 'MethodeId') === id);
+    if (!v || !e) { log(`· ${id} übersprungen`); continue; }
+    await graph(`/sites/${s}/lists/${l}/items/${e.id}/fields`, { method: 'PATCH', body: JSON.stringify({ Title: v.titel, Daten: JSON.stringify(v) }) });
+    log(`↻ ${v.titel}`);
   }
 };
 P.importiereMethoden = async (log) => {

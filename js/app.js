@@ -120,7 +120,7 @@ function rollenwahlEinrichten() {
 }
 
 function navigation(aktiv) {
-  const punkte = [['#/', 'Methoden', 'start']];
+  const punkte = [['#/', 'Methoden', 'start'], ['#/ueber', 'Über', 'ueber']];
   if (zustand.rolle === 'redaktion') punkte.push(['#/editor/neu', '+ Neue Methode', 'neu']);
   if (zustand.rolle === 'redaktion' && P.modus === 'm365') punkte.push(['#/einrichten', 'Einrichten', 'einrichten']);
   $('#kopf-nav').innerHTML = punkte.map(([h, t, k]) => `<a href="${h}" class="${k === aktiv ? 'aktiv' : ''}">${t}</a>`).join('');
@@ -285,6 +285,8 @@ const BAUSTEIN = {
   karte: b => `<section class="blk"><div class="lernkarte" tabindex="0" role="button" aria-label="Lernkarte umdrehen"><div class="lernkarte-innen">
       <div class="lernkarte-seite vorne"><small>Vorderseite</small>${esc(b.vorne)}</div><div class="lernkarte-seite hinten"><small>Rückseite</small>${esc(b.hinten)}</div></div></div>
       <div class="lernkarte-hinweis">Antippen zum Umdrehen</div></section>`,
+  bild: b => `<section class="blk">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<figure class="bild"><a href="${esc(b.src)}" target="_blank" rel="noopener"><img src="${esc(b.src)}" alt="${esc(b.alt || '')}" loading="lazy"></a>
+      ${b.unterschrift || b.pdf ? `<figcaption>${esc(b.unterschrift || '')}${b.pdf ? ` <a href="${esc(b.pdf)}" target="_blank" rel="noopener">⤓ Als PDF</a>` : ''}</figcaption>` : ''}</figure></section>`,
   rollen: b => `<section class="blk"><div class="rollen">${(b.rollen || []).map(r => `<div class="rolle-karte"><small>${esc(r.wer)}</small><h4>${esc(r.titel)}</h4><p>${esc(r.text)}</p></div>`).join('')}</div></section>`,
 };
 function box(art, b) { return `<section class="blk box box-${art}">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<div class="md">${md(b.text)}</div></section>`; }
@@ -378,7 +380,20 @@ function rasterAnsicht(m) {
   let r = rasterFuer(m);
   let modus = 'ansehen'; // ansehen | anpassen | bewerten
   let wahl = {};
+  let abgehakt = new Set();
   const eigen = () => !!P.raster(m.id);
+  // Stufe für das Prozent-Kriterium aus dem Anteil der abgehakten Inhalte
+  const stufeAusProzent = pz => STUFEN.findIndex(st => pz >= st.ab);
+  const inhalteBox = () => {
+    const inh = r.inhalte || [];
+    const iP = effektiv(r).findIndex(k => k.prozent);
+    if (iP < 0) return '';
+    if (!inh.length) return `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte</h4><p style="margin:0;font-size:14px;color:var(--text-2)">Trage unter <b>Anpassen</b> die Inhalte ein, die die Schüler:innen erfassen sollen. Dann kannst du sie hier abhaken, und die Methodenbox wählt die Stufe für „Vollständigkeit“ automatisch.</p></div>`;
+    const pz = Math.round(abgehakt.size / inh.length * 100);
+    return `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte – erfasst?</h4>
+      <div class="inhalte-liste">${inh.map((t, j) => `<label><input type="checkbox" data-inhalt="${j}" ${abgehakt.has(j) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
+      <p class="inhalte-ergebnis">${abgehakt.size} von ${inh.length} Inhalten = <b>${pz} %</b> → Vollständigkeit: <b>${STUFEN[stufeAusProzent(pz)].name}</b></p></div>`;
+  };
 
   const zeichne = () => {
     const ks = effektiv(r);
@@ -400,7 +415,7 @@ function rasterAnsicht(m) {
       ${modus === 'anpassen' ? gewichtEditor(r) : ''}
       ${modus === 'bewerten' ? `<div class="ergebnis"><div><small>Vorläufige Note</small><div class="note">${note ? zahl(note, 1) : '–'}</div></div>
         <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br><small>Gewichteter Durchschnitt der Stufen (1 = sehr gut … 6 = ungenügend)</small></div>
-        <button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>` : ''}
+        <button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>${inhalteBox()}` : ''}
       <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', wahl: modus === 'bewerten' ? wahl : null, redaktion: red })}</div>
       <div class="raster-fuss">${modus === 'anpassen' ? 'Zellen direkt anklicken und Text ändern. ' : ''}${modus === 'bewerten' ? 'Pro Zeile die zutreffende Stufe anklicken. Die Bewertung wird nicht gespeichert. ' : ''}Fachkompetenz-Kriterien stammen aus dem gemeinsamen Standardblock.</div>`;
     binde();
@@ -411,7 +426,14 @@ function rasterAnsicht(m) {
     $$('[data-modus]').forEach(b => b.addEventListener('click', () => { modus = b.dataset.modus; zeichne(); }));
     $('#csv')?.addEventListener('click', () => csvExport(m, r));
     $('#raster-pdf').addEventListener('click', () => druckeMethode(m, true, r));
-    $('#wahl-leeren')?.addEventListener('click', () => { wahl = {}; zeichne(); });
+    $('#wahl-leeren')?.addEventListener('click', () => { wahl = {}; abgehakt = new Set(); zeichne(); });
+    $$('[data-inhalt]').forEach(cb => cb.addEventListener('change', () => {
+      const j = +cb.dataset.inhalt; cb.checked ? abgehakt.add(j) : abgehakt.delete(j);
+      const iP = effektiv(r).findIndex(k => k.prozent);
+      if (iP >= 0) wahl[iP] = stufeAusProzent(Math.round(abgehakt.size / r.inhalte.length * 100));
+      const y = scrollY; zeichne(); scrollTo(0, y);
+    }));
+    $('#inhalte-feld')?.addEventListener('input', e => { r.inhalte = e.target.value.split('\n').map(t => t.trim()).filter(Boolean); speichere(); });
     if (modus === 'bewerten') $$('table.raster td.zelle').forEach(td => td.addEventListener('click', () => {
       const i = +td.parentElement.dataset.i, s = +td.dataset.s; wahl[i] === s ? delete wahl[i] : wahl[i] = s; zeichne();
     }));
@@ -447,7 +469,10 @@ function gewichtEditor(r) {
   const ks = effektiv(r);
   const zeilen = b => ks.map((k, i) => ({ k, i })).filter(x => x.k.bereich === b).map(({ k, i }) =>
     `<div class="gew-zeile"><span>${esc(k.titel)}</span><input type="number" min="0" step="1" value="${r.kriterien[i].gewicht}" data-gew="${i}" aria-label="Anteil ${esc(k.titel)}"><span class="eff" data-eff="${i}">${zahl(k.prozent)} %</span></div>`).join('');
-  return `<div class="gewicht-editor">
+  return `<div class="kasten" style="margin-bottom:14px"><h4>Festgelegte Inhalte</h4>
+      <p style="margin:0 0 8px;font-size:14px;color:var(--text-2)">Was sollen die Schüler:innen erfassen? Ein Inhalt pro Zeile. Beim Bewerten hakst du ab, was vorkommt – daraus ergibt sich die Stufe für „Vollständigkeit“ (ab 90 % sehr gut, ab 80 % gut, ab 65 % befriedigend, ab 50 % ausreichend, ab 30 % mangelhaft).</p>
+      <div class="feld" style="margin:0"><textarea id="inhalte-feld" rows="5" placeholder="z. B.&#10;Definition Marketing-Mix&#10;Die 4 P&#10;Beispiel aus dem Einzelhandel">${esc((r.inhalte || []).join('\n'))}</textarea></div></div>
+    <div class="gewicht-editor">
     <div class="kasten"><h4>Verhältnis der Bereiche</h4>
       <div class="bereich-regler"><span>Fach</span><input type="range" id="gew-bereich" min="0" max="100" step="5" value="${r.gewichte.fach}"><span>Methode</span></div>
       <p id="bereich-anzeige" style="margin:10px 0 0;font-weight:600">Fach ${r.gewichte.fach} % · Methode ${r.gewichte.methode} %</p>
@@ -566,7 +591,7 @@ function fuelleDruck(m, nurRaster, r) {
   const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · ${esc(m.titel)}</span><span>Stand ${new Date().toLocaleDateString('de-DE')}</span></div>`;
   const raster = r ? `<section class="d-raster"><h2>Bewertungsraster ${esc(m.titel)}</h2>
       <div class="d-untertitel">Fachkompetenz ${zahl(r.gewichte.fach)} % · Methodenkompetenz ${zahl(r.gewichte.methode)} %</div>
-      ${rasterTabelle(r)}<div class="raster-fuss">Name: ______________________ &nbsp; Klasse: ________ &nbsp; Datum: __________ &nbsp; Note: ______</div>${fuss}</section>` : '';
+      ${rasterTabelle(r)}${r.inhalte?.length ? `<div class="d-inhalte"><b>Festgelegte Inhalte</b> (Anteil erfasst → Stufe „Vollständigkeit“): ${r.inhalte.map(t => `<span>☐ ${esc(t)}</span>`).join('')}</div>` : ''}<div class="raster-fuss">Name: ______________________ &nbsp; Klasse: ________ &nbsp; Datum: __________ &nbsp; Note: ______</div>${fuss}</section>` : '';
   $('#druck').innerHTML = `${nurRaster ? '' : `${kopf}<div class="d-inhalt">${bausteineHTML(m)}${verwandt ? `<div class="verwandt">Passt dazu: ${esc(verwandt)}</div>` : ''}${r ? '' : fuss}</div>`}
     ${raster}`;
 }
@@ -585,12 +610,13 @@ const SCHEMA = {
   zitat:    { name: 'Zitat', felder: [['text', 'md', 'Zitat'], ['quelle', 'zeile', 'Quelle']] },
   links:    { name: 'Links & Videos (mit QR)', felder: [['titel', 'zeile', 'Überschrift'], ['links', 'liste', 'Link', [['titel', 'zeile', 'Titel'], ['url', 'zeile', 'Adresse (https://…)']]]] },
   tabelle:  { name: 'Tabelle', felder: [['titel', 'zeile', 'Überschrift'], ['kopf', 'zellen1', 'Kopfzeile (Spalten mit | trennen)'], ['zeilen', 'zellen', 'Zeilen (eine pro Zeile, Spalten mit | trennen)']] },
+  bild:     { name: 'Bild', felder: [['titel', 'zeile', 'Überschrift'], ['src', 'zeile', 'Bildadresse (https://… oder assets/…)'], ['alt', 'zeile', 'Beschreibung für Screenreader'], ['unterschrift', 'zeile', 'Bildunterschrift'], ['pdf', 'zeile', 'PDF-Version (optional)']] },
   karte:    { name: 'Lernkarte', felder: [['vorne', 'zeile', 'Vorderseite'], ['hinten', 'zeile', 'Rückseite']] },
   cornell:  { name: 'Cornell-Schema', felder: [] },
   kanban:   { name: 'Kanban-Board', felder: [['spalten', 'json', 'Spalten (JSON)']] },
   rollen:   { name: 'Rollen', felder: [['rollen', 'liste', 'Rolle', [['titel', 'zeile', 'Rolle'], ['wer', 'zeile', 'Wer'], ['text', 'md', 'Aufgabe']]]] },
 };
-const NEUE_BAUSTEINE = ['text', 'schritte', 'tools', 'tipp', 'merke', 'achtung', 'auftrag', 'zitat', 'links', 'tabelle', 'karte'];
+const NEUE_BAUSTEINE = ['text', 'schritte', 'tools', 'tipp', 'merke', 'achtung', 'auftrag', 'zitat', 'links', 'tabelle', 'bild', 'karte'];
 
 const pfadLesen = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
 function pfadSetzen(o, p, v) { const t = p.split('.'); const l = t.pop(); t.reduce((a, k) => a[k], o)[l] = v; }
@@ -824,7 +850,11 @@ async function seiteEinrichten() {
         <div class="knopf-reihe" style="margin-top:12px"><button class="knopf ${fehlen.length ? 'primaer' : ''}" id="e-listen" ${fehlen.length ? '' : 'disabled'}>${fehlen.length ? `${fehlen.length} Liste${fehlen.length > 1 ? 'n' : ''} anlegen` : 'Alle Listen vorhanden'}</button></div></div>
       <div class="kasten"><h4>2 · Methoden übernehmen</h4>
         <p style="margin:0 0 10px">${st.anzahlMethoden} Methode${st.anzahlMethoden === 1 ? '' : 'n'} in SharePoint · ${window.METHODEN.length} in der Vorlage (<code>js/daten.js</code>).</p>
-        <button class="knopf ${st.anzahlMethoden ? '' : 'primaer'}" id="e-import" ${st.methoden.vorhanden ? '' : 'disabled'}>Fehlende Methoden aus der Vorlage importieren</button></div>
+        <button class="knopf ${st.anzahlMethoden ? '' : 'primaer'}" id="e-import" ${st.methoden.vorhanden ? '' : 'disabled'}>Fehlende Methoden aus der Vorlage importieren</button>
+        ${st.abweichend.length ? `<div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--linie)">
+          <p style="margin:0 0 8px"><b>In der Vorlage geändert:</b> Diese Methoden sind in <code>js/daten.js</code> neuer bzw. anders als in SharePoint. Aktualisieren überschreibt auch Änderungen, die im Editor gemacht wurden.</p>
+          ${st.abweichend.map(m => `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:4px"><input type="checkbox" data-aktual="${m.id}" checked> ${esc(m.titel)}</label>`).join('')}
+          <button class="knopf" id="e-aktual" style="margin-top:8px">Ausgewählte aus der Vorlage aktualisieren</button></div>` : ''}</div>
       <div class="kasten"><h4>Protokoll</h4><pre id="e-log" style="margin:0;white-space:pre-wrap;font-size:13px;color:var(--text-2)">–</pre></div>
     </div>
     <aside class="seitenleiste"><div class="kasten"><h4>3 · Von Hand in SharePoint</h4>
@@ -836,7 +866,37 @@ async function seiteEinrichten() {
       </ol><p style="font-size:13px;color:var(--text-3);margin:10px 0 0">Details: TEAMS-EINRICHTUNG.md</p></div></aside></div>`;
   const log = t => { const el = $('#e-log'); el.textContent = (el.textContent === '–' ? '' : el.textContent + '\n') + t; };
   $('#e-listen').addEventListener('click', async () => { $('#e-listen').disabled = true; try { await P.legeListenAn(log); log('Fertig.'); setTimeout(seiteEinrichten, 1200); } catch (e) { log('Fehler: ' + e.message); $('#e-listen').disabled = false; } });
+  $('#e-aktual')?.addEventListener('click', async () => {
+    const ids = $$('[data-aktual]:checked').map(c => c.dataset.aktual);
+    if (!ids.length || !confirm(`${ids.length} Methode(n) mit der Vorlage überschreiben?`)) return;
+    $('#e-aktual').disabled = true;
+    try { await P.aktualisiereAusVorlage(ids, log); log('Fertig. Seite neu laden, um die Änderungen zu sehen.'); } catch (e) { log('Fehler: ' + e.message); $('#e-aktual').disabled = false; }
+  });
   $('#e-import').addEventListener('click', async () => { $('#e-import').disabled = true; try { const n = await P.importiereMethoden(log); log(`Fertig – ${n} importiert. Seite neu laden, um sie zu sehen.`); } catch (e) { log('Fehler: ' + e.message); $('#e-import').disabled = false; } });
+}
+
+/* =====================================================================
+   ÜBER DIE METHODENBOX
+   ===================================================================== */
+function seiteUeber() {
+  navigation('ueber');
+  const n = alleMethoden().length;
+  $('#app').innerHTML = `<div class="ueber">
+    <section class="held" style="padding-top:8px">
+      <div><h1>Über die <b>Methoden</b><span class="pink">box</span></h1>
+        <p>Die Methodenbox gehört zum HeLP-Konzept: Ihr wählt – sofern eure Lehrkraft es zulässt – selbst, mit welchem Handlungsprodukt ihr zeigt, was ihr gelernt habt. Jede Methodenkarte erklärt die Methode, gibt Tipps und Tools mit und zeigt bei bewertbaren Produkten das Bewertungsraster.</p></div>
+      <div class="held-bild"><img src="assets/baum-gross.png" alt=""></div>
+    </section>
+    <div class="ueber-raster">
+      <div class="kasten"><h4>Von Lehrkräften für Lernende</h4>
+        <p>Die Methodenbox wird von <b>Heike, Jasmin und Jan</b> an der BBS II Kaiserslautern entwickelt und gepflegt. Aktuell enthält sie ${n} Methoden.</p></div>
+      <div class="kasten"><h4>Wünsche, Kritik, Lob?</h4>
+        <p>Fehlt eine Methode? Ist etwas unklar oder falsch? Habt ihr ein Handlungsprodukt ausprobiert, das hier reinpasst? <b>Sprecht uns an oder schreibt uns in Teams</b> – wir freuen uns über jede Rückmeldung.</p>
+        <p style="margin-bottom:0">Und: Nach jedem Handlungsprodukt hilft eure <b>Reflexion</b> auf der Methodenkarte allen, die nach euch kommen.</p></div>
+      <div class="kasten"><h4>So funktioniert die Bewertung</h4>
+        <p style="margin-bottom:0">Jedes Raster hat zwei Teile: <b>Fachkompetenz</b> – wie vollständig und richtig habt ihr die festgelegten Inhalte erfasst – und <b>Methodenkompetenz</b> – wie gut habt ihr die Methode umgesetzt. Die Gewichtung legt eure Lehrkraft fest.</p></div>
+    </div>
+  </div>`;
 }
 
 /* =====================================================================
@@ -856,6 +916,7 @@ function route() {
   }
   else if (teile[0] === 'konfig') seiteKonfig();
   else if (teile[0] === 'einrichten') seiteEinrichten();
+  else if (teile[0] === 'ueber') seiteUeber();
   else seiteStart();
 }
 let letzterHash = location.hash;

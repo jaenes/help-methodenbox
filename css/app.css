@@ -374,6 +374,20 @@ table.liste th { font-size: 12px; text-transform: uppercase; letter-spacing: .06
 .stufen-felder .feld span { display: inline-flex; gap: 6px; align-items: center; }
 .stufen-felder .feld span i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
+/* ---------------------------------------------------------------- Bild, Inhalte, Über */
+.bild { margin: 0; background: var(--flaeche); border-radius: var(--radius); box-shadow: var(--schatten); overflow: hidden; }
+.bild img { display: block; width: 100%; height: auto; }
+.bild figcaption { padding: 10px 14px; font-size: 13.5px; color: var(--text-2); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.bild figcaption a { color: var(--pink); text-decoration: none; font-weight: 600; }
+.inhalte-box { margin-bottom: 14px; }
+.inhalte-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px 16px; font-size: 14.5px; }
+.inhalte-liste label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.inhalte-liste input { accent-color: var(--pink); width: 17px; height: 17px; margin-top: 2px; flex: none; }
+.inhalte-ergebnis { margin: 12px 0 0; font-size: 15px; }
+.ueber .held h1 b { font-weight: 700; }
+.ueber-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+.ueber-raster p { color: var(--text-2); }
+
 /* ---------------------------------------------------------------- Teams-Konfiguration, Laden */
 .konfig { max-width: 760px; margin: 0 auto; }
 .konfig-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
@@ -479,5 +493,9 @@ table.liste th { font-size: 12px; text-transform: uppercase; letter-spacing: .06
   .d-raster table.raster tr { break-inside: avoid; }
   .d-raster .d-bewertung td { height: 9mm; }
   .d-raster .raster-fuss { font-size: 8.5pt; }
+  .d-inhalte { margin-top: 3mm; font-size: 8.6pt; display: flex; flex-wrap: wrap; gap: 1mm 5mm; }
+  .d-inhalte span { white-space: nowrap; }
+  .d-inhalt .bild { border: .3mm solid var(--linie); break-inside: avoid; }
+  .d-inhalt .bild figcaption { display: none; }
   .d-fuss { margin-top: 6mm; font-size: 8pt; color: var(--text-3); display: flex; justify-content: space-between; }
 }
