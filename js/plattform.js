@@ -157,10 +157,20 @@ async function anmelden() {
   P.nutzer = { name: konto.name || claims.name || konto.username, id: claims.oid || konto.localAccountId };
   const gruppen = new Set(claims.groups || []);
   const g = c.gruppen || {};
-  P.rolleMax = g.redaktion && gruppen.has(g.redaktion) ? 'redaktion' : g.lehrkraefte && gruppen.has(g.lehrkraefte) ? 'lehrkraft' : 'schueler';
-  if (!claims.groups && (g.redaktion || g.lehrkraefte)) {
-    P.hinweise.push('Das Anmeldetoken enthält keine Gruppen. In der App-Registrierung unter „Tokenkonfiguration“ den Gruppenanspruch (Sicherheitsgruppen, ID-Token) hinzufügen – sonst gelten alle als Schüler:innen.');
+  const gesucht = [g.redaktion, g.lehrkraefte].filter(Boolean);
+  // Microsoft-365-Gruppen (z. B. „Kollegium“) stehen nicht immer im Token,
+  // bei sehr vielen Gruppen fehlt der Anspruch ganz. Dann bei Graph nachfragen.
+  if (gesucht.some(id => !gruppen.has(id))) {
+    try {
+      const mitglied = await alleSeiten('/me/transitiveMemberOf?$select=id&$top=999');
+      mitglied.forEach(o => gruppen.add(o.id));
+    } catch (e) {
+      console.warn('Gruppenabfrage über Graph nicht möglich:', e);
+      if (!claims.groups) P.hinweise.push('Gruppen konnten nicht ermittelt werden – alle gelten als Schüler:innen. Gruppenanspruch in der App-Registrierung prüfen.');
+    }
   }
+  P.rolleMax = g.redaktion && gruppen.has(g.redaktion) ? 'redaktion' : g.lehrkraefte && gruppen.has(g.lehrkraefte) ? 'lehrkraft' : 'schueler';
+  P.gruppenGeprueft = [...gruppen].filter(id => gesucht.includes(id));
 }
 
 async function token() {

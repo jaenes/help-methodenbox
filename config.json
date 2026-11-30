@@ -1,8 +1,8 @@
 {
   "_hinweis": "Solange clientId leer ist, läuft die Methodenbox im Demo-Modus (Speicherung nur im Browser). Ausfüllen nach TEAMS-EINRICHTUNG.md.",
   "appUrl": "https://jaenes.github.io/help-methodenbox/",
-  "tenantId": "",
-  "clientId": "",
+  "tenantId": "709f1147-c4e4-44c6-873b-7ff10cc91a75",
+  "clientId": "3b6570d3-4600-4200-8f55-717bd5a2ab58",
   "sharepoint": {
     "host": "",
     "pfad": "/sites/Methodenbox"
@@ -14,8 +14,8 @@
     "raster": "Raster"
   },
   "gruppen": {
-    "lehrkraefte": "",
-    "redaktion": ""
+    "lehrkraefte": "4241c99d-b822-41aa-a0b1-786493d4b4fc",
+    "redaktion": "70d6953a-1ee2-45a9-a190-c97036823d53"
   },
   "teams": {
     "appId": "",
