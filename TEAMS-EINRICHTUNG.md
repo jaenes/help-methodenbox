@@ -37,6 +37,8 @@ Diese Adresse ist die **appUrl**. Sie endet mit `/`.
 
 Alle anderen gelten als Schüler:innen. Notiere die **Objekt-IDs** beider Gruppen.
 
+Die Lehrkräftegruppe darf auch eine **Microsoft-365-Gruppe** sein (z. B. das Team „Kollegium“). Steht sie nicht im Anmeldetoken, fragt die Methodenbox die Gruppen einmal über Microsoft Graph ab.
+
 ## 3. App-Registrierung (Entra Admin Center)
 
 1. **Identität → Anwendungen → App-Registrierungen → Neue Registrierung**
@@ -103,7 +105,7 @@ So entsteht die anonyme Kopie, die Schüler:innen sehen:
    - Tipp ← Tipp
    - QuelleId ← ID
    - Ausgeblendet ← Nein
-3. Den Fluss mit einem **Funktionskonto** (z. B. `methodenbox@schule…`) besitzen und verbinden, nicht mit einer Person. Als Ersteller der Tipps steht dann dieses Konto, nicht die Schülerin oder der Schüler.
+3. Am besten den Fluss mit einem **Funktionskonto** (z. B. `methodenbox@schule…`) besitzen und verbinden, nicht mit einer Person. Als Ersteller der Tipps steht dann dieses Konto, nicht die Schülerin oder der Schüler.
 
 ## 8. Teams-App bauen und hochladen
 
@@ -113,7 +115,8 @@ python3 werkzeuge/teams-paket.py
 
 Das erzeugt `teams/HeLP-Methodenbox.zip`. Danach:
 
-1. **Teams Admin Center → Teams-Apps → Apps verwalten → Hochladen** und die ZIP-Datei wählen.
+1. **Teams Admin Center → Teams-Apps → Apps verwalten**, oben rechts **Actions → Upload new app**, ZIP-Datei wählen. „Available to“ sollte auf *Everyone* stehen; „Install app“ nur nutzen, wenn die App bei allen automatisch erscheinen soll.
+   Bis die App im Teams-Store unter „Für Ihre Organisation entwickelt“ auftaucht, können 15–60 Minuten vergehen; Teams danach mit ⌘Q neu starten.
 2. Optional unter **Setuprichtlinien** die App für Schüler:innen und Lehrkräfte links anheften.
 
 Bei späteren Änderungen am Manifest `teams.version` in `config.json` erhöhen und die neue ZIP-Datei über die vorhandene App hochladen. Änderungen nur an der Webseite brauchen kein neues Paket.
@@ -131,7 +134,7 @@ Als persönliche App (linke Leiste) zeigt die Methodenbox immer alle Methoden.
 
 ## Bekannte Grenzen und offene Punkte
 
-- **Getestet ist bisher nur der Demo-Modus.** Anmeldung, SharePoint und Teams lassen sich erst mit eurem Mandanten testen.
+- **Eingerichtet und getestet am 30.11.2026** an der BBS II Kaiserslautern (Redaktionskonto): Anmeldung im Browser und in Teams, Listen, Import, Reflexion → Tipp, Registerkarte mit Freigabe. Noch offen: Test mit einem Schülerkonto.
 - **PDF in Teams:** In Teams öffnet „PDF“ die Druckansicht im Browser, weil Drucken direkt aus Teams-Registerkarten nicht zuverlässig funktioniert.
 - **Alte Teams-Version:** Die Anmeldung braucht das neue Teams (Desktop oder Web). Das klassische Teams zeigt einen Hinweis mit „Im Browser öffnen“.
 - **Viele Gruppen:** Ist jemand in sehr vielen Gruppen (über 200), enthält das Token keine Gruppen mehr. Die Person sieht dann nur die Schüleransicht.
