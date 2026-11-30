@@ -69,7 +69,21 @@ const zustand = {
   rolle: speicher.lies('rolle', 'schueler'),
   suche: '', kat: null, niveau: null, aufwandMax: 5, team: 'alle', nurRaster: false, nurFreigabe: true,
   freigabeBearbeiten: false,
+  skala: speicher.lies('skala', 'noten'), // 'noten' (1–6) oder 'mss' (15–0 Punkte)
 };
+
+/* ---------------------------------------------------------------- Notenskala */
+const istMss = () => zustand.skala === 'mss';
+const skalaText = st => istMss() ? (st.punkte[0] ? `${st.punkte[0]}–${st.punkte[1]} P.` : '0 P.') : `Note ${st.nr}`;
+const stufeAusProzent = pz => STUFEN.findIndex(st => pz >= st.ab);
+// Prozent → MSS-Punkte: innerhalb der Stufe in drei gleiche Teile aufgeteilt
+function punkteAusProzent(pz) {
+  const i = stufeAusProzent(pz), st = STUFEN[i];
+  if (!st.punkte[0]) return 0;
+  const oben = i === 0 ? 101 : STUFEN[i - 1].ab;
+  return st.punkte[1] + Math.min(2, Math.floor((pz - st.ab) / (oben - st.ab) * 3));
+}
+const punkteMitte = s => { const p = STUFEN[s].punkte; return p[0] ? p[1] + 1 : 0; };
 
 const P = window.P;
 const alleMethoden = () => P.methoden();
@@ -264,7 +278,7 @@ function seiteStart() {
    ===================================================================== */
 const BAUSTEIN = {
   text: b => `<section class="blk blk-text">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<div class="md">${md(b.text)}</div></section>`,
-  schritte: b => `<section class="blk blk-schritte">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<ol>${(b.schritte || []).map(s => `<li><h4>${esc(s.titel)}</h4><div class="md">${md(s.text)}</div></li>`).join('')}</ol></section>`,
+  schritte: b => `<section class="blk blk-schritte">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<ol>${(b.schritte || []).map(s => `<li><h4>${esc(s.titel)}</h4><div class="md">${md(s.text)}</div>${s.warum ? `<p class="warum"><b>Warum?</b> ${inline(s.warum)}</p>` : ''}</li>`).join('')}</ol></section>`,
   tools: b => `<section class="blk blk-tools">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<div class="tool-raster">${(b.tools || []).map(t => `<div class="tool"><h4>${esc(t.name)}</h4><ul>
       ${(t.plus || []).map(p => `<li><span>✅</span><span>${inline(p)}</span></li>`).join('')}
       ${(t.achtung || []).map(p => `<li><span>❗</span><span>${inline(p)}</span></li>`).join('')}</ul>
@@ -369,9 +383,14 @@ function rasterTabelle(r, opt = {}) {
     if (!zeilen.length) return '';
     return `<tr class="bereich"><td colspan="7">${name} <span class="gewicht">(${zahl(r.gewichte[b])} %)</span></td></tr>` +
       zeilen.map(({ k, i }) => `<tr data-i="${i}"><td class="krit">${esc(k.titel)}${opt.redaktion && k.pruefen ? `<span class="pruef-punkt" title="${esc(k.pruefen)}"></span>` : ''}<small>${zahl(k.prozent)} %${k.ref ? ' · Standardblock' : ''}</small></td>
-        ${k.stufen.map((t, s) => `<td class="zelle ${opt.wahl && opt.wahl[i] === s ? 'gewaehlt' : ''}" style="--s-farbe:${STUFEN[s].farbe};--s-text:${STUFEN[s].text}" data-s="${s}" ${opt.editierbar ? 'contenteditable="true"' : ''}>${esc(t)}</td>`).join('')}</tr>`).join('');
+        ${k.stufen.map((t, s) => {
+          const gew = opt.wahl && opt.wahl[i] === s;
+          const chips = gew && opt.punkte && istMss() && STUFEN[s].punkte[0]
+            ? `<span class="pkt-wahl">${[0, 1, 2].map(d => STUFEN[s].punkte[0] - d).map(p => `<button type="button" class="pkt ${opt.punkte[i] === p ? 'an' : ''}" data-pkt="${p}" data-i="${i}">${p}</button>`).join('')}</span>` : '';
+          return `<td class="zelle ${gew ? 'gewaehlt' : ''}" style="--s-farbe:${STUFEN[s].farbe};--s-text:${STUFEN[s].text}" data-s="${s}" ${opt.editierbar ? 'contenteditable="true"' : ''}>${esc(t)}${chips}</td>`;
+        }).join('')}</tr>`).join('');
   };
-  return `<table class="raster"><thead><tr><th>Kriterium</th>${STUFEN.map(s => `<th class="stufe" style="--s-farbe:${s.farbe};--s-text:${s.text}">${s.name}</th>`).join('')}</tr></thead>
+  return `<table class="raster"><thead><tr><th>Kriterium</th>${STUFEN.map(s => `<th class="stufe" style="--s-farbe:${s.farbe};--s-text:${s.text}">${s.name}<small class="stufe-wert">${skalaText(s)}</small></th>`).join('')}</tr></thead>
     <tbody>${bereich('fach', 'Fachkompetenz')}${bereich('methode', 'Methodenkompetenz')}</tbody></table>`;
 }
 
@@ -380,10 +399,9 @@ function rasterAnsicht(m) {
   let r = rasterFuer(m);
   let modus = 'ansehen'; // ansehen | anpassen | bewerten
   let wahl = {};
+  let punkte = {}; // MSS: gewählte Punkte je Kriterium
   let abgehakt = new Set();
   const eigen = () => !!P.raster(m.id);
-  // Stufe für das Prozent-Kriterium aus dem Anteil der abgehakten Inhalte
-  const stufeAusProzent = pz => STUFEN.findIndex(st => pz >= st.ab);
   const inhalteBox = () => {
     const inh = r.inhalte || [];
     const iP = effektiv(r).findIndex(k => k.prozent);
@@ -392,7 +410,7 @@ function rasterAnsicht(m) {
     const pz = Math.round(abgehakt.size / inh.length * 100);
     return `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte – erfasst?</h4>
       <div class="inhalte-liste">${inh.map((t, j) => `<label><input type="checkbox" data-inhalt="${j}" ${abgehakt.has(j) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
-      <p class="inhalte-ergebnis">${abgehakt.size} von ${inh.length} Inhalten = <b>${pz} %</b> → Vollständigkeit: <b>${STUFEN[stufeAusProzent(pz)].name}</b></p></div>`;
+      <p class="inhalte-ergebnis">${abgehakt.size} von ${inh.length} Inhalten = <b>${pz} %</b> → Vollständigkeit: <b>${STUFEN[stufeAusProzent(pz)].name}</b>${istMss() ? ` (${punkteAusProzent(pz)} Punkte)` : ''}</p></div>`;
   };
 
   const zeichne = () => {
@@ -400,23 +418,26 @@ function rasterAnsicht(m) {
     let note = null, offen = ks.length - Object.keys(wahl).length;
     if (Object.keys(wahl).length) {
       const g = ks.reduce((s, k, i) => s + (wahl[i] != null ? k.prozent : 0), 0);
-      note = ks.reduce((s, k, i) => s + (wahl[i] != null ? (wahl[i] + 1) * k.prozent : 0), 0) / (g || 1);
+      const wert = i => istMss() ? (punkte[i] ?? punkteMitte(wahl[i])) : wahl[i] + 1;
+      note = ks.reduce((s, k, i) => s + (wahl[i] != null ? wert(i) * k.prozent : 0), 0) / (g || 1);
     }
+    const ergebnisText = note == null ? '–' : istMss() ? String(Math.round(note)) : zahl(note, 1);
     $('#raster-bereich').className = 'modus-' + modus;
     $('#raster-bereich').innerHTML = `
       <div class="raster-leiste">
         <div class="hinweis">${lehr ? (eigen() ? '✎ Du nutzt eine angepasste Fassung dieses Rasters.' : 'Standardraster der Methodenbox. Gewichte und Texte kannst du für deine Klasse anpassen.') : red ? 'Vorlage aus der Redaktion. Gelbe Punkte = bei der Übertragung geändert.' : 'So wird dein Handlungsprodukt bewertet.'}</div>
         <div class="knopf-reihe">
+          <div class="segment" title="Notenskala">${[['noten', 'Noten 1–6'], ['mss', 'MSS 15–0']].map(([k, t]) => `<button class="${zustand.skala === k ? 'an' : ''}" data-skala="${k}">${t}</button>`).join('')}</div>
           ${lehr ? `<div class="segment">${[['ansehen', 'Ansehen'], ['anpassen', 'Anpassen'], ['bewerten', 'Bewerten']].map(([k, t]) => `<button class="${modus === k ? 'an' : ''}" data-modus="${k}">${t}</button>`).join('')}</div>` : ''}
           ${lehr || red ? '<button class="knopf klein" id="csv">CSV</button>' : ''}
           <button class="knopf klein" id="raster-pdf">⤓ PDF</button>
         </div>
       </div>
       ${modus === 'anpassen' ? gewichtEditor(r) : ''}
-      ${modus === 'bewerten' ? `<div class="ergebnis"><div><small>Vorläufige Note</small><div class="note">${note ? zahl(note, 1) : '–'}</div></div>
-        <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br><small>Gewichteter Durchschnitt der Stufen (1 = sehr gut … 6 = ungenügend)</small></div>
+      ${modus === 'bewerten' ? `<div class="ergebnis"><div><small>${istMss() ? 'Vorläufige Punkte' : 'Vorläufige Note'}</small><div class="note">${ergebnisText}</div></div>
+        <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br><small>${istMss() ? `Gewichteter Durchschnitt: ${note == null ? '–' : zahl(note, 1)} Punkte (15 = sehr gut … 0 = ungenügend). In der gewählten Zelle die genaue Punktzahl antippen.` : 'Gewichteter Durchschnitt der Stufen (1 = sehr gut … 6 = ungenügend)'}</small></div>
         <button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>${inhalteBox()}` : ''}
-      <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', wahl: modus === 'bewerten' ? wahl : null, redaktion: red })}</div>
+      <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', wahl: modus === 'bewerten' ? wahl : null, punkte: modus === 'bewerten' ? punkte : null, redaktion: red })}</div>
       <div class="raster-fuss">${modus === 'anpassen' ? 'Zellen direkt anklicken und Text ändern. ' : ''}${modus === 'bewerten' ? 'Pro Zeile die zutreffende Stufe anklicken. Die Bewertung wird nicht gespeichert. ' : ''}Fachkompetenz-Kriterien stammen aus dem gemeinsamen Standardblock.</div>`;
     binde();
   };
@@ -424,18 +445,23 @@ function rasterAnsicht(m) {
   const speichere = () => { P.speichereRaster(m.id, r).catch(fehlerToast); };
   const binde = () => {
     $$('[data-modus]').forEach(b => b.addEventListener('click', () => { modus = b.dataset.modus; zeichne(); }));
+    $$('[data-skala]').forEach(b => b.addEventListener('click', () => { zustand.skala = b.dataset.skala; speicher.schreib('skala', zustand.skala); zeichne(); }));
+    $$('[data-pkt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); punkte[+b.dataset.i] = +b.dataset.pkt; zeichne(); }));
     $('#csv')?.addEventListener('click', () => csvExport(m, r));
     $('#raster-pdf').addEventListener('click', () => druckeMethode(m, true, r));
-    $('#wahl-leeren')?.addEventListener('click', () => { wahl = {}; abgehakt = new Set(); zeichne(); });
+    $('#wahl-leeren')?.addEventListener('click', () => { wahl = {}; punkte = {}; abgehakt = new Set(); zeichne(); });
     $$('[data-inhalt]').forEach(cb => cb.addEventListener('change', () => {
       const j = +cb.dataset.inhalt; cb.checked ? abgehakt.add(j) : abgehakt.delete(j);
       const iP = effektiv(r).findIndex(k => k.prozent);
-      if (iP >= 0) wahl[iP] = stufeAusProzent(Math.round(abgehakt.size / r.inhalte.length * 100));
+      const pz = Math.round(abgehakt.size / r.inhalte.length * 100);
+      if (iP >= 0) { wahl[iP] = stufeAusProzent(pz); punkte[iP] = punkteAusProzent(pz); }
       const y = scrollY; zeichne(); scrollTo(0, y);
     }));
     $('#inhalte-feld')?.addEventListener('input', e => { r.inhalte = e.target.value.split('\n').map(t => t.trim()).filter(Boolean); speichere(); });
     if (modus === 'bewerten') $$('table.raster td.zelle').forEach(td => td.addEventListener('click', () => {
-      const i = +td.parentElement.dataset.i, s = +td.dataset.s; wahl[i] === s ? delete wahl[i] : wahl[i] = s; zeichne();
+      const i = +td.parentElement.dataset.i, s = +td.dataset.s;
+      if (wahl[i] === s) { delete wahl[i]; delete punkte[i]; } else { wahl[i] = s; punkte[i] = punkteMitte(s); }
+      zeichne();
     }));
     if (modus === 'anpassen') {
       $$('table.raster td.zelle').forEach(td => td.addEventListener('blur', () => {
@@ -488,7 +514,7 @@ function gewichtEditor(r) {
 function csvExport(m, r) {
   const ks = effektiv(r);
   const zelle = v => /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
-  const zeilen = [['Bereich', 'Kriterium', 'Gewichtung (%)', ...STUFEN.map(s => `${s.name} (${s.nr})`)]];
+  const zeilen = [['Bereich', 'Kriterium', 'Gewichtung (%)', ...STUFEN.map(s => `${s.name} (${skalaText(s)})`)]];
   ks.forEach(k => zeilen.push([k.bereich === 'fach' ? 'Fachkompetenz' : 'Methodenkompetenz', k.titel, zahl(k.prozent, 2), ...k.stufen]));
   herunterladen(`Bewertungsraster_${m.titel.replace(/\W+/g, '_')}.csv`, '﻿' + zeilen.map(z => z.map(zelle).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
   toast('CSV heruntergeladen');
@@ -601,7 +627,7 @@ function fuelleDruck(m, nurRaster, r) {
    ===================================================================== */
 const SCHEMA = {
   text:     { name: 'Textabschnitt', felder: [['titel', 'zeile', 'Überschrift (optional)'], ['text', 'md', 'Text']] },
-  schritte: { name: 'Schritte', felder: [['titel', 'zeile', 'Überschrift'], ['schritte', 'liste', 'Schritt', [['titel', 'zeile', 'Titel'], ['text', 'md', 'Text']]]] },
+  schritte: { name: 'Schritte', felder: [['titel', 'zeile', 'Überschrift'], ['schritte', 'liste', 'Schritt', [['titel', 'zeile', 'Titel'], ['text', 'md', 'Text'], ['warum', 'md', 'Warum? – Begründung für die Lernenden (optional)']]]] },
   tools:    { name: 'Tool-Kacheln', felder: [['titel', 'zeile', 'Überschrift'], ['tools', 'liste', 'Tool', [['name', 'zeile', 'Name'], ['plus', 'zeilen', '✅ Vorteile (eine pro Zeile)'], ['achtung', 'zeilen', '❗ Achtung (eine pro Zeile)'], ['tipp', 'zeile', '💡 Tipp']]]] },
   tipp:     { name: 'Tipp-Kasten', felder: [['titel', 'zeile', 'Überschrift'], ['text', 'md', 'Text']] },
   merke:    { name: 'Merke-Kasten', felder: [['titel', 'zeile', 'Überschrift'], ['text', 'md', 'Text']] },
