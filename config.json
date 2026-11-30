@@ -4,7 +4,7 @@
   "tenantId": "709f1147-c4e4-44c6-873b-7ff10cc91a75",
   "clientId": "3b6570d3-4600-4200-8f55-717bd5a2ab58",
   "sharepoint": {
-    "host": "",
+    "host": "bbsiiklde.sharepoint.com",
     "pfad": "/sites/Methodenbox"
   },
   "listen": {
