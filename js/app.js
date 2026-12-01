@@ -131,6 +131,28 @@ function noteBerechnen(ks, wahl, punkte, filter = () => true) {
   const wert = i => istMss() ? (punkte[i] ?? punkteMitte(wahl[i])) : wahl[i] + 1;
   return idx.reduce((sum, i) => sum + wert(i) * ks[i].prozent, 0) / (g || 1);
 }
+/* Mini-Kolloquium: optionale Einzelzeile pro Bewertung. Prüft, ob die Person ihr
+   Produkt verstanden hat (gegen „mit KI hingerotzt“). Gewicht = Anteil an der
+   Gesamtnote; die übrigen Kriterien werden anteilig verkleinert. */
+const KOLLOQUIUM = {
+  titel: 'Mini-Kolloquium: Verständnis des eigenen Produkts', bereich: 'kolloquium', ebene: 'einzeln',
+  stufen: [
+    'Beantwortet alle Fragen sicher und vernetzt; erklärt Zusammenhänge mit eigenen Worten und begründet auch bei Nachfragen.',
+    'Beantwortet fast alle Fragen sicher; stellt Zusammenhänge weitgehend selbstständig her.',
+    'Beantwortet die meisten Fragen richtig; Zusammenhänge erst mit kleinen Hilfen.',
+    'Beantwortet einfache Fragen zum eigenen Produkt; Erklärungen bleiben oberflächlich oder auswendig gelernt.',
+    'Beantwortet nur wenige Fragen; der Inhalt des eigenen Produkts ist kaum bekannt.',
+    'Kann keine Fragen beantworten; kennt den Inhalt des eigenen Produkts nicht.',
+  ],
+};
+const KOLLO_FRAGEN = ['Erkläre diesen Teil mit eigenen Worten.', 'Warum ist das so? Wie hängt das mit … zusammen?', 'Woher hast du diese Information, und wie hast du sie geprüft?', 'Was würde sich ändern, wenn …?', 'Was war für dich am schwierigsten, und wie hast du es gelöst?'];
+const kolloStandard = () => speicher.lies('kolloquium', { an: false, gewicht: 20 });
+function bewKs(b) {
+  const ks = effektiv(b.raster), ko = b.kolloquium;
+  if (!ko?.an) return ks;
+  const g = Math.min(50, Math.max(5, +ko.gewicht || 20)), f = (100 - g) / 100;
+  return [...ks.map(k => ({ ...k, prozent: k.prozent * f })), { ...KOLLOQUIUM, prozent: g }];
+}
 const noteText = n => n == null ? '–' : istMss() ? String(Math.round(n)) : zahl(n, 1);
 const teilText = n => n == null ? '–' : zahl(n, 1);
 
@@ -406,11 +428,12 @@ function inhaltMethode(m) {
 
 /* ---------------------------------------------------------------- Raster */
 function rasterTabelle(r, opt = {}) {
-  const ks = effektiv(r);
+  const ks = opt.ks || effektiv(r);
   const bereich = (b, name) => {
     const zeilen = ks.map((k, i) => ({ k, i })).filter(x => x.k.bereich === b);
     if (!zeilen.length) return '';
-    return `<tr class="bereich"><td colspan="7">${name} <span class="gewicht">(${zahl(r.gewichte[b])} %)</span></td></tr>` +
+    const anteil = opt.ks ? zeilen.reduce((sum, x) => sum + x.k.prozent, 0) : r.gewichte[b];
+    return `<tr class="bereich ${b === 'kolloquium' ? 'kollo' : ''}"><td colspan="7">${name} <span class="gewicht">(${zahl(anteil)} %)</span></td></tr>` +
       zeilen.map(({ k, i }) => {
         const info = opt.info ? opt.info(i) : {};
         const tag = opt.ohneEbene ? '' : `<span class="ebene-tag ${k.ebene}">${k.ebene === 'gruppe' ? 'Gruppe' : 'Einzeln'}</span>`;
@@ -429,7 +452,7 @@ function rasterTabelle(r, opt = {}) {
       }).join('');
   };
   return `<table class="raster"><thead><tr><th>Kriterium</th>${STUFEN.map(s => `<th class="stufe" style="--s-farbe:${s.farbe};--s-text:${s.text}">${s.name}<small class="stufe-wert">${skalaText(s)}</small></th>`).join('')}</tr></thead>
-    <tbody>${bereich('fach', 'Fachkompetenz')}${bereich('methode', 'Methodenkompetenz')}</tbody></table>`;
+    <tbody>${bereich('fach', 'Fachkompetenz')}${bereich('methode', 'Methodenkompetenz')}${bereich('kolloquium', 'Mini-Kolloquium')}</tbody></table>`;
 }
 
 /* Werte einer Person: eigene Wahl, sonst (bei Gruppenkriterien) der Gruppenwert */
@@ -489,11 +512,20 @@ function rasterAnsicht(m) {
       <button class="knopf primaer" id="bew-extern">Im Browser bewerten ↗</button>
       ${liste.length ? `<p class="anonym" style="align-items:center;flex-wrap:wrap">In Teams liegen noch ${liste.length} früher angelegte Bewertung${liste.length > 1 ? 'en' : ''} (${esc(liste.map(bewName).join('; '))}). Sie lassen sich leider nicht in den Browser übertragen. <button class="knopf klein geist" id="bew-teams-weg">Löschen</button></p>` : ''}</div>`;
 
+  const kolloHTML = b => {
+    const ko = b.kolloquium || { an: false, gewicht: kolloStandard().gewicht };
+    return `<div class="kollo-leiste ${ko.an ? 'an' : ''}">
+      <label class="kollo-schalter"><input type="checkbox" id="kollo-an" ${ko.an ? 'checked' : ''}> <b>Mini-Kolloquium</b></label>
+      ${ko.an ? `<label class="kollo-gewicht">zählt <input type="number" id="kollo-gewicht" min="5" max="50" step="5" value="${ko.gewicht}"> % der Note</label>
+        <details><summary>Leitfragen</summary><ul>${KOLLO_FRAGEN.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>`
+      : '<span>Kurze Nachfragen pro Person: Hat sie ihr Produkt verstanden? Schützt davor, dass etwas nur mit KI erstellt und nicht gelesen wurde.</span>'}</div>`;
+  };
+
   const bewertenHTML = () => {
     if (nurLokalInTeams()) return teamsHTML();
     const b = bew();
     if (!b || formular) return startFormular(b);
-    const R = b.raster, ks = effektiv(R), einzel = b.mitglieder.length === 1;
+    const R = b.raster, ks = bewKs(b), einzel = b.mitglieder.length === 1;
     if (einzel) reiter = 0; else if (reiter !== 'gruppe' && !b.mitglieder[reiter]) reiter = 'gruppe';
     const gTab = reiter === 'gruppe';
     const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
@@ -559,7 +591,8 @@ function rasterAnsicht(m) {
       ${reiterLeiste}
       <div class="ergebnis">${ergebnis}<button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>
       ${inhalte}
-      <div class="raster-wrap">${rasterTabelle(R, { wahl, punkte, info, ohneEbene: einzel })}</div>
+      ${kolloHTML(b)}
+      <div class="raster-wrap">${rasterTabelle(R, { ks, wahl, punkte, info, ohneEbene: einzel })}</div>
       <div class="raster-fuss">${gTab ? 'Hier nur die Gruppenkriterien anklicken – sie gelten für alle Mitglieder. Ausgegraute Zeilen werden einzeln bewertet.' : einzel ? 'Pro Zeile die zutreffende Stufe anklicken.' : 'Einzelkriterien für diese Person anklicken. Gruppenwerte sind blass hinterlegt – ein Klick auf eine andere Stufe bewertet sie für diese Person abweichend.'} ${P.bewertungenZentral ? 'Wird automatisch gespeichert (nur für dich sichtbar).' : 'Gespeichert wird nur in diesem Browser.'}</div>
       <div class="bew-unten">${kommentar}${uebersicht}</div>`;
   };
@@ -630,7 +663,7 @@ function rasterAnsicht(m) {
         b.gruppe = gruppe;
         b.mitglieder = namen.map(n => b.mitglieder.find(x => x.name === n) || { name: n, ...leer() });
       } else {
-        const neu = { id: Date.now().toString(36), gruppe, datum: new Date().toISOString(), raster: kopie(r), gemeinsam: leer(), mitglieder: namen.map(n => ({ name: n, ...leer() })) };
+        const neu = { id: Date.now().toString(36), gruppe, datum: new Date().toISOString(), raster: kopie(r), kolloquium: kolloStandard(), gemeinsam: leer(), mitglieder: namen.map(n => ({ name: n, ...leer() })) };
         liste.unshift(neu); aktiv = neu.id;
       }
       reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0;
@@ -639,7 +672,7 @@ function rasterAnsicht(m) {
     $('#bf-abbr')?.addEventListener('click', () => { formular = null; zeichne(); });
     const b = bew();
     if (!b || formular) return;
-    const ks = effektiv(b.raster), einzel = b.mitglieder.length === 1;
+    const ks = bewKs(b), einzel = b.mitglieder.length === 1;
     const gTab = reiter === 'gruppe';
     const ziel = gTab ? b.gemeinsam : b.mitglieder[reiter];
 
@@ -663,6 +696,12 @@ function rasterAnsicht(m) {
     });
     $$('[data-reiter]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); reiter = x.dataset.reiter === 'gruppe' ? 'gruppe' : +x.dataset.reiter; neuZeichnen(); }));
     $('#bew-kommentar').addEventListener('input', e => { ziel.kommentar = e.target.value; sichere(); });
+    const kolloSetzen = neu => { b.kolloquium = { ...(b.kolloquium || kolloStandard()), ...neu }; speicher.schreib('kolloquium', b.kolloquium); sichere(); neuZeichnen(); };
+    $('#kollo-an').addEventListener('change', e => {
+      kolloSetzen({ an: e.target.checked });
+      if (e.target.checked && gTab && !einzel) toast('Das Kolloquium bewertest du im Reiter jeder Person.');
+    });
+    $('#kollo-gewicht')?.addEventListener('change', e => kolloSetzen({ gewicht: Math.min(50, Math.max(5, Math.round(+e.target.value || 20))) }));
     $('#wahl-leeren').addEventListener('click', async () => {
       if (!await frage(gTab ? 'Alle Gruppenwerte und abgehakten Inhalte zurücksetzen?' : 'Alle Klicks für diese Person zurücksetzen?', 'Zurücksetzen', true)) return;
       ziel.wahl = {}; ziel.punkte = {}; ziel.abgehakt = []; sichere(); neuZeichnen();
@@ -719,7 +758,7 @@ async function druckeFeedback(m, b, nur) {
     toast('Die Bewertung öffnet sich im Browser – dort auf „Drucken“ klicken');
     return;
   }
-  const ks = effektiv(b.raster), R = b.raster, einzel = b.mitglieder.length === 1;
+  const ks = bewKs(b), R = b.raster, einzel = b.mitglieder.length === 1;
   const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
   const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · Feedback ${esc(m.titel)}</span><span>Bewertet am ${new Date(b.datum).toLocaleDateString('de-DE')}</span></div>`;
   const bogen = j => {
@@ -736,7 +775,7 @@ async function druckeFeedback(m, b, nur) {
         <div class="d-untertitel"><b>${esc(mg.name)}</b>${b.gruppe ? ` · ${esc(b.gruppe)}` : ''}${andere ? ` · mit ${esc(andere)}` : ''}</div>
         ${einzel ? '' : `<div class="fb-teile">Gruppenkriterien (${zahl(anteilG)} %): ${teilText(nG)} · Einzelkriterien (${zahl(100 - anteilG)} %): ${teilText(nE)}</div>`}</div>
         <div class="fb-note"><small>${istMss() ? 'Punkte' : 'Note'}</small><b>${noteText(ges)}</b>${offen ? `<small>${offen} ${offen > 1 ? 'Kriterien' : 'Kriterium'} nicht bewertet</small>` : ''}</div></div>
-      ${rasterTabelle(R, { wahl: e.wahl, punkte: e.punkte, druck: true, ohneEbene: einzel, info: i => ({ art: e.art[i] }) })}
+      ${rasterTabelle(R, { ks, wahl: e.wahl, punkte: e.punkte, druck: true, ohneEbene: einzel, info: i => ({ art: e.art[i] }) })}
       ${inhalte}${komm}${fuss}</section>`;
   };
   const idx = nur == null ? b.mitglieder.map((x, j) => j) : [nur];
