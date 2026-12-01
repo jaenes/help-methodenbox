@@ -77,12 +77,26 @@ window.FACH_STANDARD = [
     ],
     pruefen: '„Mangelhaft“ und „Ungenügend“ waren wortgleich – beide Stufen getrennt formuliert.',
   },
+  {
+    /* Grundsätzlich in jedem Raster: Belege und Quellenangaben (auch KI-Kennzeichnung) */
+    id: 'f-quellen', titel: 'Quellen: Belege und Quellenangaben',
+    stufen: [
+      'Alle übernommenen Informationen mit seriösen, passenden Quellen belegt; Quellen vollständig und einheitlich angegeben (Urheber, Titel, Link, Abrufdatum); KI-Nutzung gekennzeichnet',
+      'Fast alle Informationen belegt; Quellen seriös und weitgehend vollständig angegeben',
+      'Wichtige Informationen belegt; Quellenangaben teilweise unvollständig oder uneinheitlich',
+      'Nur einzelne Quellen angegeben; Seriosität teils fragwürdig, Angaben lückenhaft',
+      'Kaum Quellen; übernommene Inhalte größtenteils nicht belegt',
+      'Keine Quellen angegeben; übernommene Inhalte nicht gekennzeichnet',
+    ],
+    pruefen: 'Neu (Dez. 2026): Quellen als fester Bestandteil jedes Rasters. Formulierungen bitte prüfen.',
+  },
 ];
 
 const FACH_ALLE = [
   { ref: 'f-richtigkeit', gewicht: 1 },
   { ref: 'f-anwendung', gewicht: 1 },
   { ref: 'f-zusammenhaenge', gewicht: 1 },
+  { ref: 'f-quellen', gewicht: 1 },
 ];
 
 window.METHODEN = [

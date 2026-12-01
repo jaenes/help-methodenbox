@@ -107,8 +107,15 @@ const fehlerToast = e => { console.error(e); toast('Fehler: ' + (e.message || e)
 /* Raster der Lehrkraft (angepasste Gewichte/Texte) liegt getrennt von der Vorlage */
 function rasterFuer(m) {
   if (!m.raster) return null;
-  if (zustand.rolle === 'lehrkraft') { const eigen = P.raster(m.id); if (eigen) return eigen; }
-  return kopie(m.raster);
+  if (zustand.rolle === 'lehrkraft') { const eigen = P.raster(m.id); if (eigen) return mitQuellen(eigen); }
+  return mitQuellen(kopie(m.raster));
+}
+/* Quellen gehören grundsätzlich in jedes Raster – auch in ältere gespeicherte.
+   Hinten anhängen, damit die Positionen der übrigen Kriterien gleich bleiben.
+   Nur die Redaktion kann sie für eine Methode bewusst abwählen (quellenAus). */
+function mitQuellen(r) {
+  if (r && !r.quellenAus && !r.kriterien.some(k => k.ref === 'f-quellen')) r.kriterien.push({ ref: 'f-quellen', gewicht: 1 });
+  return r;
 }
 function kriterien(r) {
   return r.kriterien.map(k => k.ref ? { ...FACH[k.ref], ...k, bereich: 'fach', titel: k.titel || FACH[k.ref].titel, stufen: k.stufen || FACH[k.ref].stufen, pruefen: k.pruefen || FACH[k.ref].pruefen } : k);
@@ -982,7 +989,7 @@ function seiteEditor(id) {
 
   const rasterEditor = () => {
     if (!d.raster) return `<p style="color:var(--text-2);font-size:14px;margin:0 0 10px">Diese Methode hat kein Bewertungsraster (z. B. Lern- oder Organisationsmethode).</p><button class="knopf klein" data-akt="raster-an">+ Bewertungsraster anlegen</button>`;
-    const r = d.raster;
+    const r = mitQuellen(d.raster);
     const refs = new Set(r.kriterien.filter(k => k.ref).map(k => k.ref));
     return `<div class="feld-reihe">${feldHTML('raster.gewichte.fach', 'zeile', 'Fachkompetenz (%)')}${feldHTML('raster.gewichte.methode', 'zeile', 'Methodenkompetenz (%)')}</div>
       <div class="feld">Fachkompetenz aus dem Standardblock</div>
@@ -1088,6 +1095,7 @@ function seiteEditor(id) {
       const r = d.raster, ref = el.dataset.ref;
       if (el.checked) r.kriterien.splice(r.kriterien.filter(k => k.ref).length, 0, { ref, gewicht: 1 });
       else r.kriterien = r.kriterien.filter(k => k.ref !== ref);
+      if (ref === 'f-quellen') { if (el.checked) delete r.quellenAus; else r.quellenAus = true; }
       zeichne();
     }));
     $('#ed-speichern').addEventListener('click', () => {
