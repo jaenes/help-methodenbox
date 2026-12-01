@@ -432,6 +432,13 @@ table.liste th { font-size: 12px; text-transform: uppercase; letter-spacing: .06
   .kanban { grid-template-columns: 1fr; }
 }
 
+/* ---------------------------------------------------------------- Rückfrage-Dialog */
+.frage-hg { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: grid; place-items: center; z-index: 1000; padding: 16px; }
+.frage { background: var(--flaeche); color: var(--text); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(0,0,0,.25); padding: 20px 22px; max-width: 440px; width: 100%; }
+.frage p { margin: 0 0 16px; font-size: 15.5px; }
+.frage .knopf-reihe { justify-content: flex-end; }
+.knopf.gefahr { background: #C4314B; border-color: #C4314B; color: #fff; }
+
 /* ---------------------------------------------------------------- Bewerten: Gruppe / Einzeln */
 .ebene-tag { display: table; margin-top: 6px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--flaeche-2); color: var(--text-2); }
 .ebene-tag.einzeln { background: color-mix(in srgb, var(--tuerkis) 22%, var(--flaeche)); color: var(--tuerkis-tief); }

@@ -49,6 +49,20 @@ function toast(t) {
   const el = $('#toast'); el.textContent = t; el.classList.add('an');
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('an'), 2600);
 }
+/* Eigene Rückfrage statt confirm() – in Teams sind Browser-Dialoge blockiert */
+function frage(text, ja = 'OK', gefahr = false) {
+  return new Promise(fertig => {
+    const el = document.createElement('div');
+    el.className = 'frage-hg';
+    el.innerHTML = `<div class="frage" role="alertdialog" aria-modal="true"><p>${esc(text)}</p>
+      <div class="knopf-reihe"><button class="knopf geist" data-nein>Abbrechen</button><button class="knopf ${gefahr ? 'gefahr' : 'primaer'}" data-ja>${esc(ja)}</button></div></div>`;
+    const zu = w => { el.remove(); document.removeEventListener('keydown', taste); fertig(w); };
+    const taste = e => { if (e.key === 'Escape') zu(false); };
+    el.addEventListener('click', e => { if (e.target === el || e.target.hasAttribute('data-nein')) zu(false); if (e.target.hasAttribute('data-ja')) zu(true); });
+    document.addEventListener('keydown', taste);
+    document.body.appendChild(el); el.querySelector('[data-ja]').focus();
+  });
+}
 function herunterladen(name, inhalt, typ) {
   const blob = new Blob([inhalt], { type: typ });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -481,14 +495,14 @@ function rasterAnsicht(m) {
       const n = noteBerechnen(ks, wahl, punkte, istG);
       const offen = ks.filter((k, i) => istG(k) && wahl[i] == null).length;
       ergebnis = `<div><small>Gruppenteil</small><div class="note">${teilText(n)}</div></div>
-        <div><small>${offen ? `Noch ${offen} Gruppenkriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Gruppenkriterien bewertet'}</small><br>
+        <div><small>${offen ? `Noch ${offen} ${offen > 1 ? 'Gruppenkriterien' : 'Gruppenkriterium'} offen` : 'Alle Gruppenkriterien bewertet'}</small><br>
         <small>Zählt mit ${zahl(anteilG)} % in die Note jeder Person. Die Einzelkriterien (${zahl(100 - anteilG)} %) bewertest du in den Reitern der Schüler:innen. Eine Gruppennote gibt es nicht.</small></div>`;
     } else {
       const { e, ges, offen } = personNote(reiter);
       wahl = e.wahl; punkte = e.punkte; info = i => ({ art: e.art[i] });
       const nG = noteBerechnen(ks, wahl, punkte, istG), nE = noteBerechnen(ks, wahl, punkte, istE);
       ergebnis = `<div><small>${istMss() ? 'Punkte' : 'Note'}${einzel ? '' : ` für ${esc(b.mitglieder[reiter].name)}`}</small><div class="note">${noteText(ges)}</div></div>
-        <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br>
+        <div><small>${offen ? `Noch ${offen} ${offen > 1 ? 'Kriterien' : 'Kriterium'} offen` : 'Alle Kriterien bewertet'}</small><br>
         <small>${einzel ? `Gewichteter Durchschnitt${istMss() ? ` (${teilText(ges)} Punkte)` : ''}.` : `Gruppenkriterien ${zahl(anteilG)} %: ${teilText(nG)} · Einzelkriterien ${zahl(100 - anteilG)} %: ${teilText(nE)}.`}${istMss() ? ' In der gewählten Zelle die genaue Punktzahl antippen.' : ''}</small></div>`;
     }
 
@@ -612,25 +626,25 @@ function rasterAnsicht(m) {
     $('#bew-wahl').addEventListener('change', e => { aktiv = e.target.value; reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0; zeichne(); });
     $('#bew-neu').addEventListener('click', () => { formular = 'neu'; zeichne(); });
     $('#bew-namen').addEventListener('click', () => { formular = 'namen'; zeichne(); });
-    $('#bew-loeschen').addEventListener('click', () => {
-      if (!confirm(`Bewertung „${bewName(b)}“ löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+    $('#bew-loeschen').addEventListener('click', async () => {
+      if (!await frage(`Bewertung „${bewName(b)}“ löschen? Das kann nicht rückgängig gemacht werden.`, 'Löschen', true)) return;
       liste = liste.filter(x => x.id !== b.id); aktiv = liste[0]?.id || null; formular = liste.length ? null : 'neu';
       reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0; sichere(); zeichne(); toast('Bewertung gelöscht');
     });
     $('#bew-druck').addEventListener('click', () => druckeFeedback(m, b));
     $('#bew-druck-einer')?.addEventListener('click', () => druckeFeedback(m, b, reiter));
     $('#bew-extern')?.addEventListener('click', () => P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster`));
-    $('#bew-raster-neu')?.addEventListener('click', () => {
+    $('#bew-raster-neu')?.addEventListener('click', async () => {
       const gleich = r.kriterien.length === b.raster.kriterien.length;
-      if (!gleich && !confirm('Das Raster hat jetzt andere Kriterien. Die bisherigen Klicks dieser Bewertung werden zurückgesetzt. Weiter?')) return;
+      if (!gleich && !await frage('Das Raster hat jetzt andere Kriterien. Die bisherigen Klicks dieser Bewertung werden zurückgesetzt.', 'Übernehmen')) return;
       b.raster = kopie(r);
       if (!gleich) [b.gemeinsam, ...b.mitglieder].forEach(x => { x.wahl = {}; x.punkte = {}; x.abgehakt = []; });
       sichere(); zeichne();
     });
     $$('[data-reiter]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); reiter = x.dataset.reiter === 'gruppe' ? 'gruppe' : +x.dataset.reiter; neuZeichnen(); }));
     $('#bew-kommentar').addEventListener('input', e => { ziel.kommentar = e.target.value; sichere(); });
-    $('#wahl-leeren').addEventListener('click', () => {
-      if (!confirm(gTab ? 'Alle Gruppenwerte zurücksetzen?' : 'Alle Klicks für diese Person zurücksetzen?')) return;
+    $('#wahl-leeren').addEventListener('click', async () => {
+      if (!await frage(gTab ? 'Alle Gruppenwerte und abgehakten Inhalte zurücksetzen?' : 'Alle Klicks für diese Person zurücksetzen?', 'Zurücksetzen', true)) return;
       ziel.wahl = {}; ziel.punkte = {}; ziel.abgehakt = []; sichere(); neuZeichnen();
     });
     $$('[data-reset]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); const i = +x.dataset.reset; delete ziel.wahl[i]; delete ziel.punkte[i]; sichere(); neuZeichnen(); }));
@@ -694,7 +708,7 @@ function druckeFeedback(m, b, nur) {
       <div class="fb-kopf"><div><h2>Feedback: ${esc(m.titel)}</h2>
         <div class="d-untertitel"><b>${esc(mg.name)}</b>${b.gruppe ? ` · ${esc(b.gruppe)}` : ''}${andere ? ` · mit ${esc(andere)}` : ''}</div>
         ${einzel ? '' : `<div class="fb-teile">Gruppenkriterien (${zahl(anteilG)} %): ${teilText(nG)} · Einzelkriterien (${zahl(100 - anteilG)} %): ${teilText(nE)}</div>`}</div>
-        <div class="fb-note"><small>${istMss() ? 'Punkte' : 'Note'}</small><b>${noteText(ges)}</b>${offen ? `<small>${offen} Kriterium${offen > 1 ? 'en' : ''} nicht bewertet</small>` : ''}</div></div>
+        <div class="fb-note"><small>${istMss() ? 'Punkte' : 'Note'}</small><b>${noteText(ges)}</b>${offen ? `<small>${offen} ${offen > 1 ? 'Kriterien' : 'Kriterium'} nicht bewertet</small>` : ''}</div></div>
       ${rasterTabelle(R, { wahl: e.wahl, punkte: e.punkte, druck: true, ohneEbene: einzel, info: i => ({ art: e.art[i] }) })}
       ${inhalte}${komm}${fuss}</section>`;
   };
@@ -968,14 +982,14 @@ function seiteEditor(id) {
       clearTimeout(vt); vt = setTimeout(vorschau, 120);
     }));
     $$('[data-pfad][data-art="mehrfach"], select[data-pfad]').forEach(el => el.addEventListener('change', () => el.dispatchEvent(new Event('input'))));
-    $$('[data-akt]').forEach(el => el.addEventListener('click', e => {
+    $$('[data-akt]').forEach(el => el.addEventListener('click', async e => {
       const a = el.dataset.akt;
       if (a === 'fach-ref') return; // per change
       e.preventDefault(); e.stopPropagation();
       const liste = el.dataset.liste ? pfadLesen(d, el.dataset.liste) : null, i = +el.dataset.i;
       if (a === 'hoch' && i > 0) [liste[i - 1], liste[i]] = [liste[i], liste[i - 1]];
       if (a === 'runter' && i < liste.length - 1) [liste[i + 1], liste[i]] = [liste[i], liste[i + 1]];
-      if (a === 'weg' && confirm('Diesen Eintrag entfernen?')) liste.splice(i, 1);
+      if (a === 'weg' && await frage('Diesen Eintrag entfernen?', 'Entfernen', true)) liste.splice(i, 1);
       if (a === 'neu-eintrag') liste.push(JSON.parse(el.dataset.vorlage));
       if (a === 'baustein-neu') {
         const t = el.dataset.typ, neu = { typ: t };
@@ -985,9 +999,9 @@ function seiteEditor(id) {
         return;
       }
       if (a === 'raster-an') d.raster = { gewichte: { fach: 50, methode: 50 }, kriterien: [...window.FACH_STANDARD.map(f => ({ ref: f.id, gewicht: 1 })), { bereich: 'methode', titel: 'Neues Kriterium', gewicht: 1, stufen: ['', '', '', '', '', ''] }] };
-      if (a === 'raster-aus' && confirm('Bewertungsraster entfernen?')) d.raster = null;
+      if (a === 'raster-aus' && await frage('Bewertungsraster entfernen?', 'Entfernen', true)) d.raster = null;
       if (a === 'krit-neu') d.raster.kriterien.push({ bereich: 'methode', titel: 'Neues Kriterium', gewicht: 1, stufen: ['', '', '', '', '', ''] });
-      if (a === 'krit-weg' && confirm('Kriterium entfernen?')) d.raster.kriterien.splice(i, 1);
+      if (a === 'krit-weg' && await frage('Kriterium entfernen?', 'Entfernen', true)) d.raster.kriterien.splice(i, 1);
       if (a === 'pruef-ok') delete d.raster.kriterien[i].pruefen;
       zeichne();
     }));
@@ -1006,8 +1020,8 @@ function seiteEditor(id) {
         .catch(e => { $('#ed-speichern').disabled = false; fehlerToast(e); });
     });
     $('#ed-json').addEventListener('click', () => herunterladen(`${d.id || 'methode'}.json`, JSON.stringify(d, null, 2), 'application/json'));
-    $('#ed-verwerfen')?.addEventListener('click', () => {
-      if (!confirm('Alle Änderungen an dieser Methode verwerfen und das Original wiederherstellen?')) return;
+    $('#ed-verwerfen')?.addEventListener('click', async () => {
+      if (!await frage('Alle Änderungen an dieser Methode verwerfen und das Original wiederherstellen?', 'Verwerfen', true)) return;
       P.setzeMethodeZurueck(id); toast('Original wiederhergestellt'); seiteEditor(id);
     });
   };
@@ -1107,7 +1121,7 @@ async function seiteEinrichten() {
   $('#e-listen').addEventListener('click', async () => { $('#e-listen').disabled = true; try { await P.legeListenAn(log); log('Fertig.'); setTimeout(seiteEinrichten, 1200); } catch (e) { log('Fehler: ' + e.message); $('#e-listen').disabled = false; } });
   $('#e-aktual')?.addEventListener('click', async () => {
     const ids = $$('[data-aktual]:checked').map(c => c.dataset.aktual);
-    if (!ids.length || !confirm(`${ids.length} Methode(n) mit der Vorlage überschreiben?`)) return;
+    if (!ids.length || !await frage(`${ids.length} Methode(n) mit der Vorlage überschreiben?`, 'Überschreiben', true)) return;
     $('#e-aktual').disabled = true;
     try { await P.aktualisiereAusVorlage(ids, log); log('Fertig. Seite neu laden, um die Änderungen zu sehen.'); } catch (e) { log('Fehler: ' + e.message); $('#e-aktual').disabled = false; }
   });
