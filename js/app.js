@@ -452,7 +452,8 @@ function inhalteTraeger(b, ks, j) {
 function rasterAnsicht(m) {
   const lehr = zustand.rolle === 'lehrkraft', red = zustand.rolle === 'redaktion';
   let r = rasterFuer(m);
-  let modus = 'ansehen'; // ansehen | anpassen | bewerten
+  let modus = (lehr && zustand.rasterStart) || 'ansehen'; // ansehen | anpassen | bewerten
+  zustand.rasterStart = null;
   const eigen = () => !!P.raster(m.id);
 
   /* ---- Bewertungen: nur lokal in diesem Browser (Datenschutz, Variante a) */
@@ -460,7 +461,7 @@ function rasterAnsicht(m) {
   let liste = speicher.lies(BKEY, []);
   let aktiv = liste[0]?.id || null;
   let reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0;
-  let formular = null; // null | 'neu' | 'namen'
+  let formular = modus === 'bewerten' && !liste.length ? 'neu' : null; // null | 'neu' | 'namen'
   const bew = () => liste.find(b => b.id === aktiv);
   const sichere = () => speicher.schreib(BKEY, liste);
   const leer = () => ({ wahl: {}, punkte: {}, abgehakt: [], kommentar: '' });
@@ -478,7 +479,14 @@ function rasterAnsicht(m) {
       </div></div>`;
   };
 
+  // In Teams: nicht bewerten (getrennter Speicher, kein Druck) – direkt in den Browser
+  const teamsHTML = () => `<div class="kasten bew-teams"><h4>Bewerten im Browser</h4>
+      <p>In Teams kann die Methodenbox nicht drucken, und Teams speichert getrennt vom Browser. Damit Gruppe, Namen, Bewertung und Feedbackbögen an einem Ort bleiben, bewertest du im Browser. Die Methode öffnet sich dort direkt im Bewertungsmodus.</p>
+      <button class="knopf primaer" id="bew-extern">Im Browser bewerten ↗</button>
+      ${liste.length ? `<p class="anonym" style="align-items:center;flex-wrap:wrap">In Teams liegen noch ${liste.length} früher angelegte Bewertung${liste.length > 1 ? 'en' : ''} (${esc(liste.map(bewName).join('; '))}). Sie lassen sich leider nicht in den Browser übertragen. <button class="knopf klein geist" id="bew-teams-weg">Löschen</button></p>` : ''}</div>`;
+
   const bewertenHTML = () => {
+    if (P.imTeams) return teamsHTML();
     const b = bew();
     if (!b || formular) return startFormular(b);
     const R = b.raster, ks = effektiv(R), einzel = b.mitglieder.length === 1;
@@ -543,7 +551,6 @@ function rasterAnsicht(m) {
         ${!gTab && !einzel ? `<button class="knopf klein" id="bew-druck-einer">⤓ Bogen ${esc(b.mitglieder[reiter].name)}</button>` : ''}
         <button class="knopf klein primaer" id="bew-druck">⤓ ${einzel ? 'Feedbackbogen' : 'Alle Feedbackbögen'} drucken</button>
       </div>
-      ${P.imTeams ? `<div class="bew-hinweis">In Teams lassen sich keine Bögen drucken, und Bewertungen hier sind getrennt vom Browser gespeichert. Bewerte am besten direkt im Browser. <button class="knopf klein" id="bew-extern">Im Browser öffnen</button></div>` : ''}
       ${rasterAlt ? `<div class="bew-hinweis">Das Raster wurde seit Beginn dieser Bewertung geändert. Die Bewertung nutzt noch den alten Stand. <button class="knopf klein" id="bew-raster-neu">Aktuelles Raster übernehmen</button></div>` : ''}
       ${reiterLeiste}
       <div class="ergebnis">${ergebnis}<button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>
@@ -599,6 +606,14 @@ function rasterAnsicht(m) {
   };
 
   const bindeBewerten = () => {
+    if (P.imTeams) {
+      $('#bew-extern')?.addEventListener('click', () => { P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster/bewerten`); toast('Die Methodenbox öffnet sich im Browser'); });
+      $('#bew-teams-weg')?.addEventListener('click', async () => {
+        if (!await frage('Die in Teams angelegten Bewertungen löschen? Das kann nicht rückgängig gemacht werden.', 'Löschen', true)) return;
+        liste = []; aktiv = null; sichere(); zeichne();
+      });
+      return;
+    }
     const neuZeichnen = () => { const y = scrollY; zeichne(); scrollTo(0, y); };
     // Start- / Namensformular
     $('#bf-ok')?.addEventListener('click', () => {
@@ -633,7 +648,6 @@ function rasterAnsicht(m) {
     });
     $('#bew-druck').addEventListener('click', () => druckeFeedback(m, b));
     $('#bew-druck-einer')?.addEventListener('click', () => druckeFeedback(m, b, reiter));
-    $('#bew-extern')?.addEventListener('click', () => P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster`));
     $('#bew-raster-neu')?.addEventListener('click', async () => {
       const gleich = r.kriterien.length === b.raster.kriterien.length;
       if (!gleich && !await frage('Das Raster hat jetzt andere Kriterien. Die bisherigen Klicks dieser Bewertung werden zurückgesetzt.', 'Übernehmen')) return;
@@ -1159,7 +1173,7 @@ function route() {
   $('#app').onclick = null;
   $('.kopf').hidden = false; $('.fuss').hidden = false;
   const teile = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
-  if (teile[0] === 'm' && teile[1]) seiteMethode(teile[1], teile[2] || 'methode');
+  if (teile[0] === 'm' && teile[1]) { zustand.rasterStart = teile[3] === 'bewerten' ? 'bewerten' : null; seiteMethode(teile[1], teile[2] || 'methode'); }
   else if (teile[0] === 'editor' && teile[1]) seiteEditor(teile[1]);
   else if (teile[0] === 'druck' && methode(teile[1])) { seiteMethode(teile[1]); druckeMethode(methode(teile[1]), true, null, true); }
   else if (teile[0] === 'drucken' && methode(teile[1])) {
