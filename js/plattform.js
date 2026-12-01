@@ -41,8 +41,9 @@ const P = {
   teams: { team: '', teamId: '', kanal: '', theme: 'default' },
   hinweise: [],            // Meldungen für die Redaktion (z. B. „Listen fehlen“)
   methodenAusVorlage: false,
+  bewertungenZentral: false, // true: Bewertungen in der SharePoint-Liste, sonst nur lokal im Browser
 };
-const cache = { methoden: [], reflexionen: [], tipps: [], raster: {}, eigeneMethoden: {} };
+const cache = { methoden: [], reflexionen: [], tipps: [], raster: {}, eigeneMethoden: {}, bewertungen: {} };
 
 /* ====================================================================
    START
@@ -50,6 +51,7 @@ const cache = { methoden: [], reflexionen: [], tipps: [], raster: {}, eigeneMeth
 P.start = async (meldung = () => {}) => {
   try { const r = await fetch('config.json', { cache: 'no-store' }); if (r.ok) P.config = await r.json(); } catch { /* file:// oder offline */ }
   const c = P.config || {};
+  if (c.listen && !c.listen.bewertungen) c.listen.bewertungen = 'Bewertungen';
   // ?demo=1 erzwingt den Demo-Modus (zum Testen, ohne Anmeldung)
   P.modus = c.clientId && c.tenantId && c.sharepoint?.host && url.searchParams.get('demo') !== '1' ? 'm365' : 'demo';
 
@@ -228,9 +230,11 @@ const feld = (e, f) => e.fields?.[f];
 
 async function m365Laden() {
   const lehr = P.rolleMax !== 'schueler';
-  const [methoden, tipps, refl, raster] = await Promise.all([
+  const [methoden, tipps, refl, raster, bew] = await Promise.all([
     eintraege('methoden'), eintraege('tipps'), lehr ? eintraege('reflexionen') : Promise.resolve([]), eintraege('raster'),
+    lehr ? eintraege('bewertungen').catch(() => null) : Promise.resolve(null),
   ]);
+  if (lehr && bew === null) P.hinweise.push(`Liste „${P.config.listen.bewertungen}“ fehlt – Bewertungen werden bis dahin nur im Browser gespeichert.`);
   if (methoden === null) P.hinweise.push(`Liste „${P.config.listen.methoden}“ fehlt – unter „Einrichten“ anlegen.`);
   if (tipps === null) P.hinweise.push(`Liste „${P.config.listen.tipps}“ fehlt.`);
   if (lehr && refl === null) P.hinweise.push(`Liste „${P.config.listen.reflexionen}“ fehlt.`);
@@ -253,6 +257,27 @@ async function m365Laden() {
   (raster || []).filter(e => e.createdBy?.user?.id === P.nutzer.id).forEach(e => {
     try { cache.raster[feld(e, 'Title')] = { ...JSON.parse(feld(e, 'Daten')), _item: e.id }; } catch { /* kaputt */ }
   });
+
+  // Bewertungen: nur die eigenen (zusätzlich durch die Listenberechtigung abgesichert)
+  P.bewertungenZentral = lehr && bew !== null;
+  cache.bewertungen = {};
+  (bew || []).filter(e => e.createdBy?.user?.id === P.nutzer.id).forEach(e => {
+    try { const b = JSON.parse(feld(e, 'Daten')); cache.bewertungen[b.id] = b; bewItems[b.id] = e.id; } catch { /* kaputt */ }
+  });
+  if (P.bewertungenZentral) await lokaleBewertungenHochladen();
+}
+
+/* Bewertungen, die vorher nur im Browser bzw. in Teams lagen, einmalig nach SharePoint übernehmen */
+async function lokaleBewertungenHochladen() {
+  let schluessel = [];
+  try { schluessel = Object.keys(localStorage).filter(k => k.startsWith('mb.bewertungen.')); } catch { return; }
+  for (const k of schluessel) {
+    const mid = k.slice('mb.bewertungen.'.length), alt = lokal.lies(k.slice(3), []);
+    try {
+      for (const b of alt) if (!cache.bewertungen[b.id]) { cache.bewertungen[b.id] = { ...b, methode: mid }; await bewHochladen(b.id); }
+      lokal.loesch(k.slice(3));
+    } catch (e) { console.warn('Lokale Bewertungen nicht übertragen', e); }
+  }
 }
 
 /* ====================================================================
@@ -333,6 +358,55 @@ P.loescheRaster = async (methodeId) => {
   if (item) await graph(`/sites/${await site()}/lists/${await liste('raster')}/items/${item}`, { method: 'DELETE' });
 };
 
+/* ---------------------------------------------------------------- Bewertungen
+   Ein Listeneintrag je Bewertung (Gruppe bzw. Einzelperson): Title = Methode, Daten = JSON.
+   Speichern verzögert (Klicks bündeln) und pro Bewertung nacheinander (keine doppelten Einträge). */
+const bewItems = {}, bewWarte = {}, bewKette = {};
+P.bewertungen = mid => {
+  if (!P.bewertungenZentral) return lokal.lies('bewertungen.' + mid, []);
+  return kopie(Object.values(cache.bewertungen).filter(b => b.methode === mid)).sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+};
+async function bewHochladen(id) {
+  const b = cache.bewertungen[id];
+  if (!b) return;
+  const s = await site(), l = await liste('bewertungen');
+  const fields = { Title: b.methode, Daten: JSON.stringify(b) };
+  if (bewItems[id]) await graph(`/sites/${s}/lists/${l}/items/${bewItems[id]}/fields`, { method: 'PATCH', body: JSON.stringify(fields) });
+  else bewItems[id] = (await graph(`/sites/${s}/lists/${l}/items`, { method: 'POST', body: JSON.stringify({ fields }) })).id;
+}
+const bewInKette = (id, f) => (bewKette[id] = (bewKette[id] || Promise.resolve()).catch(() => {}).then(f));
+P.speichereBewertung = (mid, b) => {
+  const sauber = { ...kopie(b), methode: mid };
+  if (!P.bewertungenZentral) {
+    const l = lokal.lies('bewertungen.' + mid, []), i = l.findIndex(x => x.id === b.id);
+    i >= 0 ? l[i] = sauber : l.unshift(sauber);
+    lokal.schreib('bewertungen.' + mid, l);
+    return Promise.resolve();
+  }
+  cache.bewertungen[b.id] = sauber;
+  const vorher = bewWarte[b.id];
+  if (vorher) { clearTimeout(vorher.timer); vorher.ok(); }
+  return new Promise((ok, fehler) => {
+    const los = () => { delete bewWarte[b.id]; return bewInKette(b.id, () => bewHochladen(b.id)).then(ok, fehler); };
+    bewWarte[b.id] = { timer: setTimeout(los, 700), los, ok };
+  });
+};
+P.loescheBewertung = async (mid, id) => {
+  if (!P.bewertungenZentral) { lokal.schreib('bewertungen.' + mid, lokal.lies('bewertungen.' + mid, []).filter(x => x.id !== id)); return; }
+  const w = bewWarte[id];
+  if (w) { clearTimeout(w.timer); w.ok(); delete bewWarte[id]; }
+  delete cache.bewertungen[id];
+  await bewInKette(id, async () => {
+    if (bewItems[id]) await graph(`/sites/${await site()}/lists/${await liste('bewertungen')}/items/${bewItems[id]}`, { method: 'DELETE' });
+    delete bewItems[id];
+  });
+};
+/* Ausstehendes sofort speichern (z. B. bevor der Browser geöffnet wird) */
+P.bewertungenSichern = async () => {
+  Object.values(bewWarte).forEach(w => { clearTimeout(w.timer); w.los(); });
+  await Promise.all(Object.values(bewKette).map(p => p.catch(() => {})));
+};
+
 P.speichereMethode = async (m) => {
   const sauber = kopie(m); delete sauber._item; delete sauber._reihenfolge;
   if (P.modus === 'demo') {
@@ -365,6 +439,7 @@ const SPALTEN = {
   tipps: [{ name: 'Sterne', number: {} }, { name: 'Gut', text: { allowMultipleLines: true, textType: 'plain' } }, { name: 'Tipp', text: { allowMultipleLines: true, textType: 'plain' } },
     { name: 'QuelleId', text: {} }, { name: 'Ausgeblendet', boolean: {} }],
   raster: [{ name: 'Daten', text: { allowMultipleLines: true, textType: 'plain' } }],
+  bewertungen: [{ name: 'Daten', text: { allowMultipleLines: true, textType: 'plain' } }],
 };
 P.einrichtungsStatus = async () => {
   const s = await site();

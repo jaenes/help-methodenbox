@@ -456,14 +456,18 @@ function rasterAnsicht(m) {
   zustand.rasterStart = null;
   const eigen = () => !!P.raster(m.id);
 
-  /* ---- Bewertungen: nur lokal in diesem Browser (Datenschutz, Variante a) */
-  const BKEY = 'bewertungen.' + m.id;
-  let liste = speicher.lies(BKEY, []);
-  let aktiv = liste[0]?.id || null;
-  let reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0;
+  /* ---- Bewertungen: SharePoint-Liste „Bewertungen“ (nur eigene) oder, falls nicht eingerichtet, nur lokal */
+  let liste = P.bewertungen(m.id);
+  let aktiv = (zustand.bewStart && liste.some(b => b.id === zustand.bewStart) ? zustand.bewStart : liste[0]?.id) || null;
+  zustand.bewStart = null;
+  const nurLokalInTeams = () => P.imTeams && !P.bewertungenZentral;
+  let reiter = liste.find(b => b.id === aktiv)?.mitglieder.length > 1 ? 'gruppe' : 0;
   let formular = modus === 'bewerten' && !liste.length ? 'neu' : null; // null | 'neu' | 'namen'
   const bew = () => liste.find(b => b.id === aktiv);
-  const sichere = () => speicher.schreib(BKEY, liste);
+  const sichere = () => { const b = bew(); if (b) P.speichereBewertung(m.id, b).catch(fehlerToast); };
+  const ortText = () => P.bewertungenZentral
+    ? 'Bewertungen werden in der SharePoint-Liste „Bewertungen“ der Schule gespeichert. Nur du siehst deine Bewertungen – Schüler:innen und andere Lehrkräfte nicht. Lösche sie, wenn du sie nicht mehr brauchst.'
+    : 'Bewertungen werden nur in diesem Browser auf diesem Gerät gespeichert – nicht in SharePoint und nicht in der Cloud. Drucke die Feedbackbögen aus oder sichere sie als PDF und lösche die Bewertung danach.';
   const leer = () => ({ wahl: {}, punkte: {}, abgehakt: [], kommentar: '' });
   const datumText = d => new Date(d).toLocaleDateString('de-DE');
   const bewName = b => b.gruppe || b.mitglieder.map(x => x.name).join(', ');
@@ -475,7 +479,7 @@ function rasterAnsicht(m) {
         <label>Gruppe / Bezeichnung (optional)<input type="text" id="bf-gruppe" value="${esc(bearbeiten ? b.gruppe : '')}" placeholder="z. B. Gruppe 3 – 11b"></label>
         <label>Schüler:innen – ein Name pro Zeile<textarea id="bf-namen" rows="5" placeholder="Bei Einzelarbeit nur einen Namen eintragen">${esc(bearbeiten ? b.mitglieder.map(x => x.name).join('\n') : '')}</textarea></label>
         <div class="knopf-reihe"><button class="knopf primaer" id="bf-ok">${bearbeiten ? 'Übernehmen' : 'Bewertung starten'}</button>${liste.length ? '<button class="knopf geist" id="bf-abbr">Abbrechen</button>' : ''}</div>
-        <div class="anonym">🔒 <span>Bewertungen werden nur in diesem Browser auf diesem Gerät gespeichert – nicht in SharePoint und nicht in der Cloud. Drucke die Feedbackbögen aus oder sichere sie als PDF und lösche die Bewertung danach.</span></div>
+        <div class="anonym">🔒 <span>${ortText()}</span></div>
       </div></div>`;
   };
 
@@ -486,7 +490,7 @@ function rasterAnsicht(m) {
       ${liste.length ? `<p class="anonym" style="align-items:center;flex-wrap:wrap">In Teams liegen noch ${liste.length} früher angelegte Bewertung${liste.length > 1 ? 'en' : ''} (${esc(liste.map(bewName).join('; '))}). Sie lassen sich leider nicht in den Browser übertragen. <button class="knopf klein geist" id="bew-teams-weg">Löschen</button></p>` : ''}</div>`;
 
   const bewertenHTML = () => {
-    if (P.imTeams) return teamsHTML();
+    if (nurLokalInTeams()) return teamsHTML();
     const b = bew();
     if (!b || formular) return startFormular(b);
     const R = b.raster, ks = effektiv(R), einzel = b.mitglieder.length === 1;
@@ -556,7 +560,7 @@ function rasterAnsicht(m) {
       <div class="ergebnis">${ergebnis}<button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>
       ${inhalte}
       <div class="raster-wrap">${rasterTabelle(R, { wahl, punkte, info, ohneEbene: einzel })}</div>
-      <div class="raster-fuss">${gTab ? 'Hier nur die Gruppenkriterien anklicken – sie gelten für alle Mitglieder. Ausgegraute Zeilen werden einzeln bewertet.' : einzel ? 'Pro Zeile die zutreffende Stufe anklicken.' : 'Einzelkriterien für diese Person anklicken. Gruppenwerte sind blass hinterlegt – ein Klick auf eine andere Stufe bewertet sie für diese Person abweichend.'} Gespeichert wird nur in diesem Browser.</div>
+      <div class="raster-fuss">${gTab ? 'Hier nur die Gruppenkriterien anklicken – sie gelten für alle Mitglieder. Ausgegraute Zeilen werden einzeln bewertet.' : einzel ? 'Pro Zeile die zutreffende Stufe anklicken.' : 'Einzelkriterien für diese Person anklicken. Gruppenwerte sind blass hinterlegt – ein Klick auf eine andere Stufe bewertet sie für diese Person abweichend.'} ${P.bewertungenZentral ? 'Wird automatisch gespeichert (nur für dich sichtbar).' : 'Gespeichert wird nur in diesem Browser.'}</div>
       <div class="bew-unten">${kommentar}${uebersicht}</div>`;
   };
 
@@ -606,11 +610,12 @@ function rasterAnsicht(m) {
   };
 
   const bindeBewerten = () => {
-    if (P.imTeams) {
+    if (nurLokalInTeams()) {
       $('#bew-extern')?.addEventListener('click', () => { P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster/bewerten`); toast('Die Methodenbox öffnet sich im Browser'); });
       $('#bew-teams-weg')?.addEventListener('click', async () => {
         if (!await frage('Die in Teams angelegten Bewertungen löschen? Das kann nicht rückgängig gemacht werden.', 'Löschen', true)) return;
-        liste = []; aktiv = null; sichere(); zeichne();
+        for (const x of liste) await P.loescheBewertung(m.id, x.id).catch(fehlerToast);
+        liste = []; aktiv = null; zeichne();
       });
       return;
     }
@@ -643,8 +648,9 @@ function rasterAnsicht(m) {
     $('#bew-namen').addEventListener('click', () => { formular = 'namen'; zeichne(); });
     $('#bew-loeschen').addEventListener('click', async () => {
       if (!await frage(`Bewertung „${bewName(b)}“ löschen? Das kann nicht rückgängig gemacht werden.`, 'Löschen', true)) return;
+      try { await P.loescheBewertung(m.id, b.id); } catch (e) { fehlerToast(e); return; }
       liste = liste.filter(x => x.id !== b.id); aktiv = liste[0]?.id || null; formular = liste.length ? null : 'neu';
-      reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0; sichere(); zeichne(); toast('Bewertung gelöscht');
+      reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0; zeichne(); toast('Bewertung gelöscht');
     });
     $('#bew-druck').addEventListener('click', () => druckeFeedback(m, b));
     $('#bew-druck-einer')?.addEventListener('click', () => druckeFeedback(m, b, reiter));
@@ -704,8 +710,15 @@ function rasterAnsicht(m) {
 }
 
 /* ---------------------------------------------------------------- Feedbackbögen drucken */
-function druckeFeedback(m, b, nur) {
-  if (P.imTeams) { toast('In Teams kann nicht gedruckt werden – öffne die Methodenbox im Browser.'); return; }
+async function druckeFeedback(m, b, nur) {
+  if (P.imTeams) {
+    // In Teams kein Druck: Bewertung sichern und im Browser öffnen (dort aus SharePoint geladen)
+    if (!P.bewertungenZentral) { toast('In Teams kann nicht gedruckt werden – öffne die Methodenbox im Browser.'); return; }
+    try { await P.bewertungenSichern(); } catch (e) { fehlerToast(e); return; }
+    P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster/bewerten/${b.id}`);
+    toast('Die Bewertung öffnet sich im Browser – dort auf „Drucken“ klicken');
+    return;
+  }
   const ks = effektiv(b.raster), R = b.raster, einzel = b.mitglieder.length === 1;
   const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
   const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · Feedback ${esc(m.titel)}</span><span>Bewertet am ${new Date(b.datum).toLocaleDateString('de-DE')}</span></div>`;
@@ -1108,12 +1121,12 @@ async function seiteEinrichten() {
   app.innerHTML = '<div class="leer">Prüfe SharePoint …</div>';
   let st;
   try { st = await P.einrichtungsStatus(); } catch (e) { app.innerHTML = `<div class="redaktion-hinweise"><b>SharePoint nicht erreichbar</b>${esc(e.message)}<br>Stimmen <code>sharepoint.host</code> und <code>sharepoint.pfad</code> in <code>config.json</code>, und hast du Zugriff auf die Seite?</div>`; return; }
-  const listen = ['methoden', 'reflexionen', 'tipps', 'raster'];
+  const listen = ['methoden', 'reflexionen', 'tipps', 'raster', 'bewertungen'];
   const fehlen = listen.filter(k => !st[k].vorhanden);
   app.innerHTML = `<h1 style="font-size:30px;font-weight:400;margin:0 0 18px">Einrichten</h1>
     <div class="spalten"><div style="display:flex;flex-direction:column;gap:16px">
       <div class="kasten"><h4>1 · SharePoint-Listen</h4>
-        <table class="liste"><tbody>${listen.map(k => `<tr><td>${st[k].vorhanden ? '✅' : '⬜️'}</td><td><b>${esc(st[k].name)}</b></td><td style="color:var(--text-3)">${{ methoden: 'Inhalte der Methodenkarten', reflexionen: 'Reflexionen mit Namen (nur Lehrkräfte)', tipps: 'anonyme Tipps für alle', raster: 'angepasste Raster der Lehrkräfte' }[k]}</td></tr>`).join('')}</tbody></table>
+        <table class="liste"><tbody>${listen.map(k => `<tr><td>${st[k].vorhanden ? '✅' : '⬜️'}</td><td><b>${esc(st[k].name)}</b></td><td style="color:var(--text-3)">${{ methoden: 'Inhalte der Methodenkarten', reflexionen: 'Reflexionen mit Namen (nur Lehrkräfte)', tipps: 'anonyme Tipps für alle', raster: 'angepasste Raster der Lehrkräfte', bewertungen: 'Bewertungen mit Noten (nur die eigenen)' }[k]}</td></tr>`).join('')}</tbody></table>
         <div class="knopf-reihe" style="margin-top:12px"><button class="knopf ${fehlen.length ? 'primaer' : ''}" id="e-listen" ${fehlen.length ? '' : 'disabled'}>${fehlen.length ? `${fehlen.length} Liste${fehlen.length > 1 ? 'n' : ''} anlegen` : 'Alle Listen vorhanden'}</button></div></div>
       <div class="kasten"><h4>2 · Methoden übernehmen</h4>
         <p style="margin:0 0 10px">${st.anzahlMethoden} Methode${st.anzahlMethoden === 1 ? '' : 'n'} in SharePoint · ${window.METHODEN.length} in der Vorlage (<code>js/daten.js</code>).</p>
@@ -1128,6 +1141,7 @@ async function seiteEinrichten() {
       <ol style="margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:6px">
         <li><b>Reflexionen</b> → Listeneinstellungen → Erweitert: Lesezugriff „Elemente, die vom Benutzer erstellt wurden“, Bearbeiten ebenso.</li>
         <li><b>Raster</b>: gleiche Einstellung.</li>
+        <li><b>Bewertungen</b>: Berechtigungen nicht mehr erben, nur noch die Lehrkräfte-Gruppe mit „Mitwirken“ (keine Schüler:innen, nicht „Alle Einträge lesen“). Erweitert: Lesen und Bearbeiten nur eigene Elemente.</li>
         <li><b>Methoden</b> und <b>Tipps</b>: Schüler:innen nur Lesen.</li>
         <li>Power-Automate-Fluss „Reflexion → Tipp“ anlegen.</li>
       </ol><p style="font-size:13px;color:var(--text-3);margin:10px 0 0">Details: TEAMS-EINRICHTUNG.md</p></div></aside></div>`;
@@ -1173,7 +1187,7 @@ function route() {
   $('#app').onclick = null;
   $('.kopf').hidden = false; $('.fuss').hidden = false;
   const teile = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
-  if (teile[0] === 'm' && teile[1]) { zustand.rasterStart = teile[3] === 'bewerten' ? 'bewerten' : null; seiteMethode(teile[1], teile[2] || 'methode'); }
+  if (teile[0] === 'm' && teile[1]) { zustand.rasterStart = teile[3] === 'bewerten' ? 'bewerten' : null; zustand.bewStart = teile[4] || null; seiteMethode(teile[1], teile[2] || 'methode'); }
   else if (teile[0] === 'editor' && teile[1]) seiteEditor(teile[1]);
   else if (teile[0] === 'druck' && methode(teile[1])) { seiteMethode(teile[1]); druckeMethode(methode(teile[1]), true, null, true); }
   else if (teile[0] === 'drucken' && methode(teile[1])) {

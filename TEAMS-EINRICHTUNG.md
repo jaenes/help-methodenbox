@@ -12,7 +12,8 @@ Teams (Klassenteam / persönliche App)
                ├─ Methoden      – Inhalte der Methodenkarten
                ├─ Reflexionen   – mit Namen, nur Lehrkräfte lesen alles
                ├─ Tipps         – anonyme Kopie, für alle lesbar (Power Automate)
-               └─ Raster        – angepasste Raster jeder Lehrkraft
+               ├─ Raster        – angepasste Raster jeder Lehrkraft
+               └─ Bewertungen   – Bewertungen mit Namen und Noten, nur für die eigene Lehrkraft
 ```
 
 Es gibt keinen eigenen Server. Die Webseite enthält nur Programm und Methodeninhalte, alle personenbezogenen Daten bleiben im Schul-Mandanten.
@@ -77,7 +78,7 @@ Sobald `clientId`, `tenantId` und `sharepoint.host` gesetzt sind, schaltet die M
 1. In SharePoint eine **Teamwebsite ohne Microsoft-365-Gruppe** (oder Kommunikationswebsite) anlegen: `/sites/Methodenbox`.
 2. Die Methodenbox im Browser öffnen (appUrl) und dich als Mitglied der Redaktion anmelden.
 3. Oben auf **Einrichten**:
-   - **Listen anlegen** – legt *Methoden, Reflexionen, Tipps, Raster* mit allen Spalten an.
+   - **Listen anlegen** – legt *Methoden, Reflexionen, Tipps, Raster, Bewertungen* mit allen Spalten an.
    - **Methoden importieren** – übernimmt die 9 Methoden aus `js/daten.js`.
 
 ## 6. Berechtigungen in SharePoint
@@ -90,6 +91,9 @@ Auf Seitenebene: alle Lehrkräfte und Schüler:innen **Lesen**, Redaktion **Bear
 | Tipps | Lesen | Lesen | Bearbeiten | – |
 | Reflexionen | Mitwirken | „Alle Einträge lesen“* | Bearbeiten + „Alle Einträge lesen“* | Listeneinstellungen → Erweitert: Lesen **und** Bearbeiten „nur vom Benutzer erstellte Elemente“ |
 | Raster | – | Mitwirken | Mitwirken | wie Reflexionen: nur eigene Elemente |
+| Bewertungen | **kein Zugriff** | Mitwirken | Mitwirken | nur eigene Elemente; **nicht** „Alle Einträge lesen“ vergeben |
+
+**Bewertungen** enthalten Namen und Noten. Deshalb Vererbung unterbrechen, alle Gruppen außer Lehrkräften, Redaktion und Besitzern entfernen und unter *Listeneinstellungen → Erweitert* Lesen und Bearbeiten auf „nur vom Benutzer erstellte Elemente“ stellen. Fehlt die Liste, speichert die Methodenbox Bewertungen nur lokal im Browser. Ist sie da, werden lokal gespeicherte Bewertungen beim nächsten Öffnen einmalig in die Liste übernommen.
 
 \* Eigene Berechtigungsstufe (Websiteeinstellungen → Berechtigungsstufen) mit *Elemente anzeigen*, *Seiten anzeigen*, *Öffnen* und **Listenverhalten außer Kraft setzen**. Erst damit sehen Lehrkräfte die Reflexionen aller, obwohl die Liste auf „nur eigene“ steht.
 
