@@ -102,8 +102,23 @@ function kriterien(r) {
 function effektiv(r) {
   const ks = kriterien(r);
   const summe = b => ks.filter(k => k.bereich === b).reduce((s, k) => s + (+k.gewicht || 0), 0) || 1;
-  return ks.map(k => ({ ...k, prozent: (r.gewichte[k.bereich] || 0) * (+k.gewicht || 0) / summe(k.bereich) }));
+  return ks.map(k => ({ ...k, ebene: ebeneVon(k), prozent: (r.gewichte[k.bereich] || 0) * (+k.gewicht || 0) / summe(k.bereich) }));
 }
+/* Gruppen- oder Einzelleistung. Ohne Festlegung: personenbezogene Kriterien
+   (Vortrag, Verhalten, Zusammenarbeit) einzeln, alles am Produkt als Gruppe. */
+const EINZELN_MUSTER = /vortrag|verbal|kooperation|teamarbeit|zusammenarbeit|auftreten/i;
+function ebeneVon(k) { return k.ebene || (EINZELN_MUSTER.test(k.titel || '') ? 'einzeln' : 'gruppe'); }
+
+/* Gewichteter Durchschnitt der gewählten Stufen (Noten) bzw. Punkte (MSS) */
+function noteBerechnen(ks, wahl, punkte, filter = () => true) {
+  const idx = ks.map((k, i) => i).filter(i => filter(ks[i]) && wahl[i] != null);
+  if (!idx.length) return null;
+  const g = idx.reduce((sum, i) => sum + ks[i].prozent, 0);
+  const wert = i => istMss() ? (punkte[i] ?? punkteMitte(wahl[i])) : wahl[i] + 1;
+  return idx.reduce((sum, i) => sum + wert(i) * ks[i].prozent, 0) / (g || 1);
+}
+const noteText = n => n == null ? '–' : istMss() ? String(Math.round(n)) : zahl(n, 1);
+const teilText = n => n == null ? '–' : zahl(n, 1);
 
 function reflexionen(id) {
   return P.reflexionen(zustand.rolle === 'schueler' ? 'schueler' : 'lehrkraft').filter(r => !id || r.methode === id);
@@ -382,46 +397,149 @@ function rasterTabelle(r, opt = {}) {
     const zeilen = ks.map((k, i) => ({ k, i })).filter(x => x.k.bereich === b);
     if (!zeilen.length) return '';
     return `<tr class="bereich"><td colspan="7">${name} <span class="gewicht">(${zahl(r.gewichte[b])} %)</span></td></tr>` +
-      zeilen.map(({ k, i }) => `<tr data-i="${i}"><td class="krit">${esc(k.titel)}${opt.redaktion && k.pruefen ? `<span class="pruef-punkt" title="${esc(k.pruefen)}"></span>` : ''}<small>${zahl(k.prozent)} %${k.ref ? ' · Standardblock' : ''}</small></td>
+      zeilen.map(({ k, i }) => {
+        const info = opt.info ? opt.info(i) : {};
+        const tag = opt.ohneEbene ? '' : `<span class="ebene-tag ${k.ebene}">${k.ebene === 'gruppe' ? 'Gruppe' : 'Einzeln'}</span>`;
+        const abw = info.art === 'abweichend' ? `<span class="abw">für diese Person abweichend${opt.druck ? '' : ` <button type="button" data-reset="${i}" title="Wieder den Gruppenwert verwenden">↺ Gruppenwert</button>`}</span>` : '';
+        return `<tr data-i="${i}" class="${info.gesperrt ? 'gesperrt' : ''}"><td class="krit">${esc(k.titel)}${opt.redaktion && k.pruefen ? `<span class="pruef-punkt" title="${esc(k.pruefen)}"></span>` : ''}<small>${zahl(k.prozent)} %${k.ref ? ' · Standardblock' : ''}</small>${tag}${abw}</td>
         ${k.stufen.map((t, s) => {
           const gew = opt.wahl && opt.wahl[i] === s;
-          const chips = gew && opt.punkte && istMss() && STUFEN[s].punkte[0]
-            ? `<span class="pkt-wahl">${[0, 1, 2].map(d => STUFEN[s].punkte[0] - d).map(p => `<button type="button" class="pkt ${opt.punkte[i] === p ? 'an' : ''}" data-pkt="${p}" data-i="${i}">${p}</button>`).join('')}</span>` : '';
-          return `<td class="zelle ${gew ? 'gewaehlt' : ''}" style="--s-farbe:${STUFEN[s].farbe};--s-text:${STUFEN[s].text}" data-s="${s}" ${opt.editierbar ? 'contenteditable="true"' : ''}>${esc(t)}${chips}</td>`;
-        }).join('')}</tr>`).join('');
+          const p = opt.punkte && opt.punkte[i];
+          let zusatz = '';
+          if (gew && istMss() && STUFEN[s].punkte[0]) {
+            if (opt.druck || info.art === 'gruppe') zusatz = `<b class="pkt-druck">${p ?? punkteMitte(s)} Punkte</b>`;
+            else if (opt.punkte && !info.gesperrt) zusatz = `<span class="pkt-wahl">${[0, 1, 2].map(d => STUFEN[s].punkte[0] - d).map(q => `<button type="button" class="pkt ${p === q ? 'an' : ''}" data-pkt="${q}" data-i="${i}">${q}</button>`).join('')}</span>`;
+          }
+          return `<td class="zelle ${gew ? 'gewaehlt' : ''} ${gew && info.art === 'gruppe' ? 'geerbt' : ''}" style="--s-farbe:${STUFEN[s].farbe};--s-text:${STUFEN[s].text}" data-s="${s}" ${opt.editierbar ? 'contenteditable="true"' : ''}>${esc(t)}${zusatz}</td>`;
+        }).join('')}</tr>`;
+      }).join('');
   };
   return `<table class="raster"><thead><tr><th>Kriterium</th>${STUFEN.map(s => `<th class="stufe" style="--s-farbe:${s.farbe};--s-text:${s.text}">${s.name}<small class="stufe-wert">${skalaText(s)}</small></th>`).join('')}</tr></thead>
     <tbody>${bereich('fach', 'Fachkompetenz')}${bereich('methode', 'Methodenkompetenz')}</tbody></table>`;
+}
+
+/* Werte einer Person: eigene Wahl, sonst (bei Gruppenkriterien) der Gruppenwert */
+function wertFuer(b, ks, j) {
+  const mg = b.mitglieder[j], g = b.gemeinsam, einzel = b.mitglieder.length === 1;
+  const wahl = {}, punkte = {}, art = {};
+  ks.forEach((k, i) => {
+    if (mg.wahl[i] != null) { wahl[i] = mg.wahl[i]; punkte[i] = mg.punkte[i]; art[i] = k.ebene === 'gruppe' && !einzel ? 'abweichend' : 'eigen'; }
+    else if (k.ebene === 'gruppe' && !einzel && g.wahl[i] != null) { wahl[i] = g.wahl[i]; punkte[i] = g.punkte[i]; art[i] = 'gruppe'; }
+  });
+  return { wahl, punkte, art };
+}
+/* Wo liegt die Inhalte-Checkliste? Bei der Gruppe, wenn „Vollständigkeit“ ein Gruppenkriterium ist */
+function inhalteTraeger(b, ks, j) {
+  const iP = ks.findIndex(k => k.prozent);
+  if (iP < 0) return null;
+  return ks[iP].ebene === 'gruppe' && b.mitglieder.length > 1 ? b.gemeinsam : b.mitglieder[j];
 }
 
 function rasterAnsicht(m) {
   const lehr = zustand.rolle === 'lehrkraft', red = zustand.rolle === 'redaktion';
   let r = rasterFuer(m);
   let modus = 'ansehen'; // ansehen | anpassen | bewerten
-  let wahl = {};
-  let punkte = {}; // MSS: gewählte Punkte je Kriterium
-  let abgehakt = new Set();
   const eigen = () => !!P.raster(m.id);
-  const inhalteBox = () => {
-    const inh = r.inhalte || [];
-    const iP = effektiv(r).findIndex(k => k.prozent);
-    if (iP < 0) return '';
-    if (!inh.length) return `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte</h4><p style="margin:0;font-size:14px;color:var(--text-2)">Trage unter <b>Anpassen</b> die Inhalte ein, die die Schüler:innen erfassen sollen. Dann kannst du sie hier abhaken, und die Methodenbox wählt die Stufe für „Vollständigkeit“ automatisch.</p></div>`;
-    const pz = Math.round(abgehakt.size / inh.length * 100);
-    return `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte – erfasst?</h4>
-      <div class="inhalte-liste">${inh.map((t, j) => `<label><input type="checkbox" data-inhalt="${j}" ${abgehakt.has(j) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
-      <p class="inhalte-ergebnis">${abgehakt.size} von ${inh.length} Inhalten = <b>${pz} %</b> → Vollständigkeit: <b>${STUFEN[stufeAusProzent(pz)].name}</b>${istMss() ? ` (${punkteAusProzent(pz)} Punkte)` : ''}</p></div>`;
+
+  /* ---- Bewertungen: nur lokal in diesem Browser (Datenschutz, Variante a) */
+  const BKEY = 'bewertungen.' + m.id;
+  let liste = speicher.lies(BKEY, []);
+  let aktiv = liste[0]?.id || null;
+  let reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0;
+  let formular = null; // null | 'neu' | 'namen'
+  const bew = () => liste.find(b => b.id === aktiv);
+  const sichere = () => speicher.schreib(BKEY, liste);
+  const leer = () => ({ wahl: {}, punkte: {}, abgehakt: [], kommentar: '' });
+  const datumText = d => new Date(d).toLocaleDateString('de-DE');
+  const bewName = b => b.gruppe || b.mitglieder.map(x => x.name).join(', ');
+
+  const startFormular = b => {
+    const bearbeiten = formular === 'namen' && b;
+    return `<div class="kasten bew-start"><h4>${bearbeiten ? 'Gruppe bearbeiten' : 'Neue Bewertung'}</h4>
+      <div class="formular">
+        <label>Gruppe / Bezeichnung (optional)<input type="text" id="bf-gruppe" value="${esc(bearbeiten ? b.gruppe : '')}" placeholder="z. B. Gruppe 3 – 11b"></label>
+        <label>Schüler:innen – ein Name pro Zeile<textarea id="bf-namen" rows="5" placeholder="Bei Einzelarbeit nur einen Namen eintragen">${esc(bearbeiten ? b.mitglieder.map(x => x.name).join('\n') : '')}</textarea></label>
+        <div class="knopf-reihe"><button class="knopf primaer" id="bf-ok">${bearbeiten ? 'Übernehmen' : 'Bewertung starten'}</button>${liste.length ? '<button class="knopf geist" id="bf-abbr">Abbrechen</button>' : ''}</div>
+        <div class="anonym">🔒 <span>Bewertungen werden nur in diesem Browser auf diesem Gerät gespeichert – nicht in SharePoint und nicht in der Cloud. Drucke die Feedbackbögen aus oder sichere sie als PDF und lösche die Bewertung danach.</span></div>
+      </div></div>`;
+  };
+
+  const bewertenHTML = () => {
+    const b = bew();
+    if (!b || formular) return startFormular(b);
+    const R = b.raster, ks = effektiv(R), einzel = b.mitglieder.length === 1;
+    if (einzel) reiter = 0; else if (reiter !== 'gruppe' && !b.mitglieder[reiter]) reiter = 'gruppe';
+    const gTab = reiter === 'gruppe';
+    const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
+    const istG = k => k.ebene === 'gruppe', istE = k => k.ebene === 'einzeln';
+    const personNote = j => { const e = wertFuer(b, ks, j); return { e, ges: noteBerechnen(ks, e.wahl, e.punkte), offen: ks.length - Object.keys(e.wahl).length }; };
+
+    let wahl, punkte, info, ergebnis;
+    if (gTab) {
+      wahl = b.gemeinsam.wahl; punkte = b.gemeinsam.punkte;
+      info = i => ({ gesperrt: ks[i].ebene === 'einzeln' });
+      const n = noteBerechnen(ks, wahl, punkte, istG);
+      const offen = ks.filter((k, i) => istG(k) && wahl[i] == null).length;
+      ergebnis = `<div><small>Gruppenteil</small><div class="note">${teilText(n)}</div></div>
+        <div><small>${offen ? `Noch ${offen} Gruppenkriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Gruppenkriterien bewertet'}</small><br>
+        <small>Zählt mit ${zahl(anteilG)} % in die Note jeder Person. Die Einzelkriterien (${zahl(100 - anteilG)} %) bewertest du in den Reitern der Schüler:innen. Eine Gruppennote gibt es nicht.</small></div>`;
+    } else {
+      const { e, ges, offen } = personNote(reiter);
+      wahl = e.wahl; punkte = e.punkte; info = i => ({ art: e.art[i] });
+      const nG = noteBerechnen(ks, wahl, punkte, istG), nE = noteBerechnen(ks, wahl, punkte, istE);
+      ergebnis = `<div><small>${istMss() ? 'Punkte' : 'Note'}${einzel ? '' : ` für ${esc(b.mitglieder[reiter].name)}`}</small><div class="note">${noteText(ges)}</div></div>
+        <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br>
+        <small>${einzel ? `Gewichteter Durchschnitt${istMss() ? ` (${teilText(ges)} Punkte)` : ''}.` : `Gruppenkriterien ${zahl(anteilG)} %: ${teilText(nG)} · Einzelkriterien ${zahl(100 - anteilG)} %: ${teilText(nE)}.`}${istMss() ? ' In der gewählten Zelle die genaue Punktzahl antippen.' : ''}</small></div>`;
+    }
+
+    // Checkliste „Festgelegte Inhalte“ – nur in dem Reiter, in dem Vollständigkeit bewertet wird
+    const traeger = inhalteTraeger(b, ks, gTab ? 0 : reiter);
+    const hier = traeger && (gTab ? traeger === b.gemeinsam : traeger !== b.gemeinsam);
+    let inhalte = '';
+    if (hier) {
+      const inh = R.inhalte || [];
+      if (!inh.length) inhalte = `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte</h4><p style="margin:0;font-size:14px;color:var(--text-2)">Trage unter <b>Anpassen</b> die Inhalte ein, die die Schüler:innen erfassen sollen. Dann kannst du sie hier abhaken, und die Methodenbox wählt die Stufe für „Vollständigkeit“ automatisch.</p></div>`;
+      else {
+        const ab = new Set(traeger.abgehakt), pz = Math.round(ab.size / inh.length * 100);
+        inhalte = `<div class="kasten inhalte-box"><h4>Festgelegte Inhalte – erfasst?</h4>
+          <div class="inhalte-liste">${inh.map((t, j) => `<label><input type="checkbox" data-inhalt="${j}" ${ab.has(j) ? 'checked' : ''}> ${esc(t)}</label>`).join('')}</div>
+          <p class="inhalte-ergebnis">${ab.size} von ${inh.length} Inhalten = <b>${pz} %</b> → Vollständigkeit: <b>${STUFEN[stufeAusProzent(pz)].name}</b>${istMss() ? ` (${punkteAusProzent(pz)} Punkte)` : ''}</p></div>`;
+      }
+    } else if (traeger && !gTab && (R.inhalte || []).length) {
+      inhalte = `<p class="raster-fuss" style="margin:0 0 10px">Die festgelegten Inhalte hakst du im Reiter <b>👥 Gruppe</b> ab.</p>`;
+    }
+
+    const reiterLeiste = einzel ? '' : `<div class="segment bew-reiter">
+      <button class="${gTab ? 'an' : ''}" data-reiter="gruppe">👥 Gruppe</button>
+      ${b.mitglieder.map((x, j) => { const n = personNote(j).ges; return `<button class="${reiter === j ? 'an' : ''}" data-reiter="${j}">${esc(x.name)}<small>${noteText(n)}</small></button>`; }).join('')}</div>`;
+
+    const ziel = gTab ? b.gemeinsam : b.mitglieder[reiter];
+    const uebersicht = gTab ? `<div class="kasten"><h4>Übersicht</h4><table class="liste"><thead><tr><th>Name</th><th>${istMss() ? 'Punkte' : 'Note'}</th><th>Offen</th><th>Abweichend</th></tr></thead>
+      <tbody>${b.mitglieder.map((x, j) => { const p = personNote(j); return `<tr><td><a href="#" data-reiter="${j}">${esc(x.name)}</a></td><td><b>${noteText(p.ges)}</b></td><td>${p.offen || '–'}</td><td>${Object.values(p.e.art).filter(a => a === 'abweichend').length || '–'}</td></tr>`; }).join('')}</tbody></table></div>` : '';
+    const kommentar = `<div class="kasten"><h4>${gTab ? 'Feedback an die ganze Gruppe' : einzel ? 'Feedback' : `Feedback an ${esc(b.mitglieder[reiter].name)}`}</h4>
+      <textarea id="bew-kommentar" placeholder="${gTab ? 'Steht auf jedem Feedbackbogen der Gruppe' : 'Was war gut? Was kannst du beim nächsten Mal verbessern?'}">${esc(ziel.kommentar || '')}</textarea></div>`;
+
+    const rasterAlt = JSON.stringify(R) !== JSON.stringify(r);
+    return `<div class="bew-kopf">
+        <select id="bew-wahl" aria-label="Bewertung auswählen">${liste.map(x => `<option value="${x.id}" ${x.id === aktiv ? 'selected' : ''}>${esc(bewName(x))} · ${datumText(x.datum)}</option>`).join('')}</select>
+        <button class="knopf klein" id="bew-neu">+ Neue Bewertung</button>
+        <button class="knopf klein geist" id="bew-namen">Namen bearbeiten</button>
+        <button class="knopf klein geist" id="bew-loeschen">Löschen</button>
+        <span class="platz"></span>
+        ${!gTab && !einzel ? `<button class="knopf klein" id="bew-druck-einer">⤓ Bogen ${esc(b.mitglieder[reiter].name)}</button>` : ''}
+        <button class="knopf klein primaer" id="bew-druck">⤓ ${einzel ? 'Feedbackbogen' : 'Alle Feedbackbögen'} drucken</button>
+      </div>
+      ${P.imTeams ? `<div class="bew-hinweis">In Teams lassen sich keine Bögen drucken, und Bewertungen hier sind getrennt vom Browser gespeichert. Bewerte am besten direkt im Browser. <button class="knopf klein" id="bew-extern">Im Browser öffnen</button></div>` : ''}
+      ${rasterAlt ? `<div class="bew-hinweis">Das Raster wurde seit Beginn dieser Bewertung geändert. Die Bewertung nutzt noch den alten Stand. <button class="knopf klein" id="bew-raster-neu">Aktuelles Raster übernehmen</button></div>` : ''}
+      ${reiterLeiste}
+      <div class="ergebnis">${ergebnis}<button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>
+      ${inhalte}
+      <div class="raster-wrap">${rasterTabelle(R, { wahl, punkte, info, ohneEbene: einzel })}</div>
+      <div class="raster-fuss">${gTab ? 'Hier nur die Gruppenkriterien anklicken – sie gelten für alle Mitglieder. Ausgegraute Zeilen werden einzeln bewertet.' : einzel ? 'Pro Zeile die zutreffende Stufe anklicken.' : 'Einzelkriterien für diese Person anklicken. Gruppenwerte sind blass hinterlegt – ein Klick auf eine andere Stufe bewertet sie für diese Person abweichend.'} Gespeichert wird nur in diesem Browser.</div>
+      <div class="bew-unten">${kommentar}${uebersicht}</div>`;
   };
 
   const zeichne = () => {
-    const ks = effektiv(r);
-    let note = null, offen = ks.length - Object.keys(wahl).length;
-    if (Object.keys(wahl).length) {
-      const g = ks.reduce((s, k, i) => s + (wahl[i] != null ? k.prozent : 0), 0);
-      const wert = i => istMss() ? (punkte[i] ?? punkteMitte(wahl[i])) : wahl[i] + 1;
-      note = ks.reduce((s, k, i) => s + (wahl[i] != null ? wert(i) * k.prozent : 0), 0) / (g || 1);
-    }
-    const ergebnisText = note == null ? '–' : istMss() ? String(Math.round(note)) : zahl(note, 1);
     $('#raster-bereich').className = 'modus-' + modus;
     $('#raster-bereich').innerHTML = `
       <div class="raster-leiste">
@@ -430,39 +548,23 @@ function rasterAnsicht(m) {
           <div class="segment" title="Notenskala">${[['noten', 'Noten 1–6'], ['mss', 'MSS 15–0']].map(([k, t]) => `<button class="${zustand.skala === k ? 'an' : ''}" data-skala="${k}">${t}</button>`).join('')}</div>
           ${lehr ? `<div class="segment">${[['ansehen', 'Ansehen'], ['anpassen', 'Anpassen'], ['bewerten', 'Bewerten']].map(([k, t]) => `<button class="${modus === k ? 'an' : ''}" data-modus="${k}">${t}</button>`).join('')}</div>` : ''}
           ${lehr || red ? '<button class="knopf klein" id="csv">CSV</button>' : ''}
-          <button class="knopf klein" id="raster-pdf">⤓ PDF</button>
+          <button class="knopf klein" id="raster-pdf">⤓ Leeres Raster</button>
         </div>
       </div>
-      ${modus === 'anpassen' ? gewichtEditor(r) : ''}
-      ${modus === 'bewerten' ? `<div class="ergebnis"><div><small>${istMss() ? 'Vorläufige Punkte' : 'Vorläufige Note'}</small><div class="note">${ergebnisText}</div></div>
-        <div><small>${offen ? `Noch ${offen} Kriterium${offen > 1 ? 'en' : ''} offen` : 'Alle Kriterien bewertet'}</small><br><small>${istMss() ? `Gewichteter Durchschnitt: ${note == null ? '–' : zahl(note, 1)} Punkte (15 = sehr gut … 0 = ungenügend). In der gewählten Zelle die genaue Punktzahl antippen.` : 'Gewichteter Durchschnitt der Stufen (1 = sehr gut … 6 = ungenügend)'}</small></div>
-        <button class="knopf klein" id="wahl-leeren">Zurücksetzen</button></div>${inhalteBox()}` : ''}
-      <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', wahl: modus === 'bewerten' ? wahl : null, punkte: modus === 'bewerten' ? punkte : null, redaktion: red })}</div>
-      <div class="raster-fuss">${modus === 'anpassen' ? 'Zellen direkt anklicken und Text ändern. ' : ''}${modus === 'bewerten' ? 'Pro Zeile die zutreffende Stufe anklicken. Die Bewertung wird nicht gespeichert. ' : ''}Fachkompetenz-Kriterien stammen aus dem gemeinsamen Standardblock.</div>`;
+      ${modus === 'bewerten' ? bewertenHTML() : `${modus === 'anpassen' ? gewichtEditor(r) : ''}
+      <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', redaktion: red })}</div>
+      <div class="raster-fuss">${modus === 'anpassen' ? 'Zellen direkt anklicken und Text ändern. ' : ''}<b>Gruppe</b> = gilt für alle im Team, <b>Einzeln</b> = wird für jede Person bewertet. Fachkompetenz-Kriterien stammen aus dem gemeinsamen Standardblock.</div>`}`;
     binde();
   };
 
   const speichere = () => { P.speichereRaster(m.id, r).catch(fehlerToast); };
   const binde = () => {
-    $$('[data-modus]').forEach(b => b.addEventListener('click', () => { modus = b.dataset.modus; zeichne(); }));
+    $$('[data-modus]').forEach(b => b.addEventListener('click', () => { modus = b.dataset.modus; if (modus === 'bewerten' && !liste.length) formular = 'neu'; zeichne(); }));
     $$('[data-skala]').forEach(b => b.addEventListener('click', () => { zustand.skala = b.dataset.skala; speicher.schreib('skala', zustand.skala); zeichne(); }));
-    $$('[data-pkt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); punkte[+b.dataset.i] = +b.dataset.pkt; zeichne(); }));
     $('#csv')?.addEventListener('click', () => csvExport(m, r));
     $('#raster-pdf').addEventListener('click', () => druckeMethode(m, true, r));
-    $('#wahl-leeren')?.addEventListener('click', () => { wahl = {}; punkte = {}; abgehakt = new Set(); zeichne(); });
-    $$('[data-inhalt]').forEach(cb => cb.addEventListener('change', () => {
-      const j = +cb.dataset.inhalt; cb.checked ? abgehakt.add(j) : abgehakt.delete(j);
-      const iP = effektiv(r).findIndex(k => k.prozent);
-      const pz = Math.round(abgehakt.size / r.inhalte.length * 100);
-      if (iP >= 0) { wahl[iP] = stufeAusProzent(pz); punkte[iP] = punkteAusProzent(pz); }
-      const y = scrollY; zeichne(); scrollTo(0, y);
-    }));
+    if (modus === 'bewerten') bindeBewerten();
     $('#inhalte-feld')?.addEventListener('input', e => { r.inhalte = e.target.value.split('\n').map(t => t.trim()).filter(Boolean); speichere(); });
-    if (modus === 'bewerten') $$('table.raster td.zelle').forEach(td => td.addEventListener('click', () => {
-      const i = +td.parentElement.dataset.i, s = +td.dataset.s;
-      if (wahl[i] === s) { delete wahl[i]; delete punkte[i]; } else { wahl[i] = s; punkte[i] = punkteMitte(s); }
-      zeichne();
-    }));
     if (modus === 'anpassen') {
       $$('table.raster td.zelle').forEach(td => td.addEventListener('blur', () => {
         const i = +td.parentElement.dataset.i, s = +td.dataset.s, k = r.kriterien[i];
@@ -473,9 +575,91 @@ function rasterAnsicht(m) {
       }));
       $('#gew-bereich')?.addEventListener('input', e => { r.gewichte.fach = +e.target.value; r.gewichte.methode = 100 - r.gewichte.fach; speichere(); zeichneTeil(); });
       $$('[data-gew]').forEach(inp => inp.addEventListener('input', () => { r.kriterien[+inp.dataset.gew].gewicht = Math.max(0, +inp.value || 0); speichere(); zeichneTeil(); }));
+      $$('[data-ebene]').forEach(b => b.addEventListener('click', () => {
+        const i = +b.dataset.ebene, k = r.kriterien[i];
+        k.ebene = ebeneVon(kriterien(r)[i]) === 'gruppe' ? 'einzeln' : 'gruppe';
+        speichere(); const y = scrollY; zeichne(); scrollTo(0, y);
+      }));
       $('#raster-reset')?.addEventListener('click', async () => { await P.loescheRaster(m.id).catch(fehlerToast); r = kopie(m.raster); toast('Standardraster wiederhergestellt'); zeichne(); });
     }
   };
+
+  const bindeBewerten = () => {
+    const neuZeichnen = () => { const y = scrollY; zeichne(); scrollTo(0, y); };
+    // Start- / Namensformular
+    $('#bf-ok')?.addEventListener('click', () => {
+      const namen = [...new Set($('#bf-namen').value.split('\n').map(t => t.trim()).filter(Boolean))];
+      if (!namen.length) namen.push('Schüler:in 1');
+      const gruppe = $('#bf-gruppe').value.trim();
+      const b = bew();
+      if (formular === 'namen' && b) {
+        b.gruppe = gruppe;
+        b.mitglieder = namen.map(n => b.mitglieder.find(x => x.name === n) || { name: n, ...leer() });
+      } else {
+        const neu = { id: Date.now().toString(36), gruppe, datum: new Date().toISOString(), raster: kopie(r), gemeinsam: leer(), mitglieder: namen.map(n => ({ name: n, ...leer() })) };
+        liste.unshift(neu); aktiv = neu.id;
+      }
+      reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0;
+      formular = null; sichere(); zeichne();
+    });
+    $('#bf-abbr')?.addEventListener('click', () => { formular = null; zeichne(); });
+    const b = bew();
+    if (!b || formular) return;
+    const ks = effektiv(b.raster), einzel = b.mitglieder.length === 1;
+    const gTab = reiter === 'gruppe';
+    const ziel = gTab ? b.gemeinsam : b.mitglieder[reiter];
+
+    $('#bew-wahl').addEventListener('change', e => { aktiv = e.target.value; reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0; zeichne(); });
+    $('#bew-neu').addEventListener('click', () => { formular = 'neu'; zeichne(); });
+    $('#bew-namen').addEventListener('click', () => { formular = 'namen'; zeichne(); });
+    $('#bew-loeschen').addEventListener('click', () => {
+      if (!confirm(`Bewertung „${bewName(b)}“ löschen? Das kann nicht rückgängig gemacht werden.`)) return;
+      liste = liste.filter(x => x.id !== b.id); aktiv = liste[0]?.id || null; formular = liste.length ? null : 'neu';
+      reiter = liste[0] && liste[0].mitglieder.length > 1 ? 'gruppe' : 0; sichere(); zeichne(); toast('Bewertung gelöscht');
+    });
+    $('#bew-druck').addEventListener('click', () => druckeFeedback(m, b));
+    $('#bew-druck-einer')?.addEventListener('click', () => druckeFeedback(m, b, reiter));
+    $('#bew-extern')?.addEventListener('click', () => P.oeffneExtern(`${P.appUrl()}#/m/${m.id}/raster`));
+    $('#bew-raster-neu')?.addEventListener('click', () => {
+      const gleich = r.kriterien.length === b.raster.kriterien.length;
+      if (!gleich && !confirm('Das Raster hat jetzt andere Kriterien. Die bisherigen Klicks dieser Bewertung werden zurückgesetzt. Weiter?')) return;
+      b.raster = kopie(r);
+      if (!gleich) [b.gemeinsam, ...b.mitglieder].forEach(x => { x.wahl = {}; x.punkte = {}; x.abgehakt = []; });
+      sichere(); zeichne();
+    });
+    $$('[data-reiter]').forEach(x => x.addEventListener('click', e => { e.preventDefault(); reiter = x.dataset.reiter === 'gruppe' ? 'gruppe' : +x.dataset.reiter; neuZeichnen(); }));
+    $('#bew-kommentar').addEventListener('input', e => { ziel.kommentar = e.target.value; sichere(); });
+    $('#wahl-leeren').addEventListener('click', () => {
+      if (!confirm(gTab ? 'Alle Gruppenwerte zurücksetzen?' : 'Alle Klicks für diese Person zurücksetzen?')) return;
+      ziel.wahl = {}; ziel.punkte = {}; ziel.abgehakt = []; sichere(); neuZeichnen();
+    });
+    $$('[data-reset]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); const i = +x.dataset.reset; delete ziel.wahl[i]; delete ziel.punkte[i]; sichere(); neuZeichnen(); }));
+    $$('[data-pkt]').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); ziel.punkte[+x.dataset.i] = +x.dataset.pkt; sichere(); neuZeichnen(); }));
+    $$('[data-inhalt]').forEach(cb => cb.addEventListener('change', () => {
+      const tr = inhalteTraeger(b, ks, gTab ? 0 : reiter);
+      const ab = new Set(tr.abgehakt), j = +cb.dataset.inhalt;
+      cb.checked ? ab.add(j) : ab.delete(j);
+      tr.abgehakt = [...ab].sort((x, y) => x - y);
+      const iP = ks.findIndex(k => k.prozent);
+      const pz = Math.round(ab.size / b.raster.inhalte.length * 100);
+      tr.wahl[iP] = stufeAusProzent(pz); tr.punkte[iP] = punkteAusProzent(pz);
+      sichere(); neuZeichnen();
+    }));
+    $$('table.raster td.zelle').forEach(td => td.addEventListener('click', () => {
+      const tr = td.parentElement;
+      if (tr.classList.contains('gesperrt')) { toast('Dieses Kriterium wird einzeln bewertet – im Reiter der Person.'); return; }
+      const i = +tr.dataset.i, s = +td.dataset.s;
+      if (!gTab && !einzel && ks[i].ebene === 'gruppe') {
+        // Gruppenkriterium für eine Person: nur abweichend setzen oder zurück zum Gruppenwert
+        if (ziel.wahl[i] === s) { delete ziel.wahl[i]; delete ziel.punkte[i]; }
+        else if (ziel.wahl[i] == null && b.gemeinsam.wahl[i] === s) return;
+        else { ziel.wahl[i] = s; ziel.punkte[i] = punkteMitte(s); }
+      } else if (ziel.wahl[i] === s) { delete ziel.wahl[i]; delete ziel.punkte[i]; }
+      else { ziel.wahl[i] = s; ziel.punkte[i] = punkteMitte(s); }
+      sichere(); neuZeichnen();
+    }));
+  };
+
   // Nur Tabelle und Prozentangaben neu zeichnen (Fokus im Eingabefeld bleibt)
   const zeichneTeil = () => {
     $('.raster-wrap').innerHTML = rasterTabelle(r, { editierbar: true });
@@ -491,10 +675,38 @@ function rasterAnsicht(m) {
   zeichne();
 }
 
+/* ---------------------------------------------------------------- Feedbackbögen drucken */
+function druckeFeedback(m, b, nur) {
+  if (P.imTeams) { toast('In Teams kann nicht gedruckt werden – öffne die Methodenbox im Browser.'); return; }
+  const ks = effektiv(b.raster), R = b.raster, einzel = b.mitglieder.length === 1;
+  const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
+  const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · Feedback ${esc(m.titel)}</span><span>Bewertet am ${new Date(b.datum).toLocaleDateString('de-DE')}</span></div>`;
+  const bogen = j => {
+    const mg = b.mitglieder[j], e = wertFuer(b, ks, j);
+    const ges = noteBerechnen(ks, e.wahl, e.punkte), offen = ks.length - Object.keys(e.wahl).length;
+    const nG = noteBerechnen(ks, e.wahl, e.punkte, k => k.ebene === 'gruppe'), nE = noteBerechnen(ks, e.wahl, e.punkte, k => k.ebene === 'einzeln');
+    const andere = b.mitglieder.filter((x, k) => k !== j).map(x => x.name).join(', ');
+    const tr = inhalteTraeger(b, ks, j), ab = new Set(tr?.abgehakt || []);
+    const inhalte = tr && R.inhalte?.length ? `<div class="d-inhalte"><b>Festgelegte Inhalte</b> (${ab.size} von ${R.inhalte.length} erfasst): ${R.inhalte.map((t, k) => `<span>${ab.has(k) ? '☑' : '☐'} ${esc(t)}</span>`).join('')}</div>` : '';
+    const komm = [[einzel ? '' : 'Feedback an die Gruppe', einzel ? '' : b.gemeinsam.kommentar], [einzel ? 'Feedback' : `Feedback an ${mg.name}`, mg.kommentar]]
+      .filter(([, t]) => t && t.trim()).map(([l, t]) => `<div class="fb-kommentar"><b>${esc(l)}</b>${esc(t.trim())}</div>`).join('');
+    return `<section class="d-raster d-feedback">
+      <div class="fb-kopf"><div><h2>Feedback: ${esc(m.titel)}</h2>
+        <div class="d-untertitel"><b>${esc(mg.name)}</b>${b.gruppe ? ` · ${esc(b.gruppe)}` : ''}${andere ? ` · mit ${esc(andere)}` : ''}</div>
+        ${einzel ? '' : `<div class="fb-teile">Gruppenkriterien (${zahl(anteilG)} %): ${teilText(nG)} · Einzelkriterien (${zahl(100 - anteilG)} %): ${teilText(nE)}</div>`}</div>
+        <div class="fb-note"><small>${istMss() ? 'Punkte' : 'Note'}</small><b>${noteText(ges)}</b>${offen ? `<small>${offen} Kriterium${offen > 1 ? 'en' : ''} nicht bewertet</small>` : ''}</div></div>
+      ${rasterTabelle(R, { wahl: e.wahl, punkte: e.punkte, druck: true, ohneEbene: einzel, info: i => ({ art: e.art[i] }) })}
+      ${inhalte}${komm}${fuss}</section>`;
+  };
+  const idx = nur == null ? b.mitglieder.map((x, j) => j) : [nur];
+  $('#druck').innerHTML = idx.map(bogen).join('');
+  setTimeout(() => window.print(), 50);
+}
+
 function gewichtEditor(r) {
   const ks = effektiv(r);
   const zeilen = b => ks.map((k, i) => ({ k, i })).filter(x => x.k.bereich === b).map(({ k, i }) =>
-    `<div class="gew-zeile"><span>${esc(k.titel)}</span><input type="number" min="0" step="1" value="${r.kriterien[i].gewicht}" data-gew="${i}" aria-label="Anteil ${esc(k.titel)}"><span class="eff" data-eff="${i}">${zahl(k.prozent)} %</span></div>`).join('');
+    `<div class="gew-zeile"><span>${esc(k.titel)}</span><button type="button" class="ebene-knopf ${k.ebene}" data-ebene="${i}" title="Umschalten: Gruppen- oder Einzelleistung">${k.ebene === 'gruppe' ? '👥 Gruppe' : '👤 Einzeln'}</button><input type="number" min="0" step="1" value="${r.kriterien[i].gewicht}" data-gew="${i}" aria-label="Anteil ${esc(k.titel)}"><span class="eff" data-eff="${i}">${zahl(k.prozent)} %</span></div>`).join('');
   return `<div class="kasten" style="margin-bottom:14px"><h4>Festgelegte Inhalte</h4>
       <p style="margin:0 0 8px;font-size:14px;color:var(--text-2)">Was sollen die Schüler:innen erfassen? Ein Inhalt pro Zeile. Beim Bewerten hakst du ab, was vorkommt – daraus ergibt sich die Stufe für „Vollständigkeit“ (ab 90 % sehr gut, ab 80 % gut, ab 65 % befriedigend, ab 50 % ausreichend, ab 30 % mangelhaft).</p>
       <div class="feld" style="margin:0"><textarea id="inhalte-feld" rows="5" placeholder="z. B.&#10;Definition Marketing-Mix&#10;Die 4 P&#10;Beispiel aus dem Einzelhandel">${esc((r.inhalte || []).join('\n'))}</textarea></div></div>
@@ -502,6 +714,7 @@ function gewichtEditor(r) {
     <div class="kasten"><h4>Verhältnis der Bereiche</h4>
       <div class="bereich-regler"><span>Fach</span><input type="range" id="gew-bereich" min="0" max="100" step="5" value="${r.gewichte.fach}"><span>Methode</span></div>
       <p id="bereich-anzeige" style="margin:10px 0 0;font-weight:600">Fach ${r.gewichte.fach} % · Methode ${r.gewichte.methode} %</p>
+      <p style="margin:12px 0 0;font-size:13px;color:var(--text-2)"><b>👥 Gruppe / 👤 Einzeln:</b> Gruppenkriterien bewertest du einmal für alle, Einzelkriterien für jede Person. So bekommt jede:r eine eigene Note.</p>
       <button class="knopf klein geist" id="raster-reset" style="margin-top:10px">↺ Standardraster wiederherstellen</button></div>
     <div class="kasten"><h4>Fachkompetenz – Anteile</h4>${zeilen('fach')}</div>
     <div class="kasten"><h4>Methodenkompetenz – Anteile</h4>${zeilen('methode')}</div>
