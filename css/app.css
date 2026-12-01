@@ -460,6 +460,7 @@ table.raster td.zelle.gewaehlt.geerbt { background: color-mix(in srgb, var(--s-f
 .kollo-leiste label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .kollo-leiste b { color: var(--text); }
 .kollo-gewicht input { width: 64px; }
+.ergebnis small.kapp-hinweis { opacity: 1; font-weight: 600; color: var(--gelb); }
 .kollo-leiste details { flex-basis: 100%; }
 .kollo-leiste summary { cursor: pointer; font-weight: 600; }
 .kollo-leiste ul { margin: 6px 0 0; padding-left: 20px; }

@@ -146,7 +146,17 @@ const KOLLOQUIUM = {
   ],
 };
 const KOLLO_FRAGEN = ['Erkläre diesen Teil mit eigenen Worten.', 'Warum ist das so? Wie hängt das mit … zusammen?', 'Woher hast du diese Information, und wie hast du sie geprüft?', 'Was würde sich ändern, wenn …?', 'Was war für dich am schwierigsten, und wie hast du es gelöst?'];
-const kolloStandard = () => speicher.lies('kolloquium', { an: false, gewicht: 20 });
+const kolloStandard = () => ({ an: false, gewicht: 20, kappung: 1, ...speicher.lies('kolloquium', {}) });
+/* Kappung: Gesamtnote höchstens „kappung“ Notenstufen besser als die Kolloquium-Note
+   (MSS: 3 Punkte je Stufe). Wer das eigene Produkt nicht erklären kann, wird nicht gerettet. */
+function kappe(b, ks, e, n) {
+  const ko = b.kolloquium, K = ks.findIndex(k => k.bereich === 'kolloquium');
+  if (n == null || K < 0 || !ko?.kappung || e.wahl[K] == null) return { n, roh: n, gekappt: false };
+  const a = +ko.kappung;
+  const neu = istMss() ? Math.min(n, (e.punkte[K] ?? punkteMitte(e.wahl[K])) + 3 * a) : Math.max(n, e.wahl[K] + 1 - a);
+  return { n: neu, roh: n, gekappt: neu !== n };
+}
+const kappText = (k, a) => `Durch das Kolloquium begrenzt (rechnerisch ${teilText(k.roh)}; höchstens ${a === 1 ? 'eine Note' : `${a} Noten`} besser als das Kolloquium).`;
 function bewKs(b) {
   const ks = effektiv(b.raster), ko = b.kolloquium;
   if (!ko?.an) return ks;
@@ -517,6 +527,7 @@ function rasterAnsicht(m) {
     return `<div class="kollo-leiste ${ko.an ? 'an' : ''}">
       <label class="kollo-schalter"><input type="checkbox" id="kollo-an" ${ko.an ? 'checked' : ''}> <b>Mini-Kolloquium</b></label>
       ${ko.an ? `<label class="kollo-gewicht">zählt <input type="number" id="kollo-gewicht" min="5" max="50" step="5" value="${ko.gewicht}"> % der Note</label>
+        <label class="kollo-gewicht" title="Wer das eigene Produkt nicht erklären kann, wird nicht durch ein gutes Produkt gerettet">Kappung: Note höchstens <select id="kollo-kappung">${[[0, '– (aus)'], [1, '1 Note'], [2, '2 Noten']].map(([v, t]) => `<option value="${v}" ${(+ko.kappung || 0) === v ? 'selected' : ''}>${t}</option>`).join('')}</select> besser als das Kolloquium</label>
         <details><summary>Leitfragen</summary><ul>${KOLLO_FRAGEN.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>`
       : '<span>Kurze Nachfragen pro Person: Hat sie ihr Produkt verstanden? Schützt davor, dass etwas nur mit KI erstellt und nicht gelesen wurde.</span>'}</div>`;
   };
@@ -530,7 +541,7 @@ function rasterAnsicht(m) {
     const gTab = reiter === 'gruppe';
     const anteilG = einzel ? 0 : ks.filter(k => k.ebene === 'gruppe').reduce((sum, k) => sum + k.prozent, 0);
     const istG = k => k.ebene === 'gruppe', istE = k => k.ebene === 'einzeln';
-    const personNote = j => { const e = wertFuer(b, ks, j); return { e, ges: noteBerechnen(ks, e.wahl, e.punkte), offen: ks.length - Object.keys(e.wahl).length }; };
+    const personNote = j => { const e = wertFuer(b, ks, j), k = kappe(b, ks, e, noteBerechnen(ks, e.wahl, e.punkte)); return { e, ges: k.n, kapp: k, offen: ks.length - Object.keys(e.wahl).length }; };
 
     let wahl, punkte, info, ergebnis;
     if (gTab) {
@@ -542,12 +553,12 @@ function rasterAnsicht(m) {
         <div><small>${offen ? `Noch ${offen} ${offen > 1 ? 'Gruppenkriterien' : 'Gruppenkriterium'} offen` : 'Alle Gruppenkriterien bewertet'}</small><br>
         <small>Zählt mit ${zahl(anteilG)} % in die Note jeder Person. Die Einzelkriterien (${zahl(100 - anteilG)} %) bewertest du in den Reitern der Schüler:innen. Eine Gruppennote gibt es nicht.</small></div>`;
     } else {
-      const { e, ges, offen } = personNote(reiter);
+      const { e, ges, kapp, offen } = personNote(reiter);
       wahl = e.wahl; punkte = e.punkte; info = i => ({ art: e.art[i] });
       const nG = noteBerechnen(ks, wahl, punkte, istG), nE = noteBerechnen(ks, wahl, punkte, istE);
       ergebnis = `<div><small>${istMss() ? 'Punkte' : 'Note'}${einzel ? '' : ` für ${esc(b.mitglieder[reiter].name)}`}</small><div class="note">${noteText(ges)}</div></div>
         <div><small>${offen ? `Noch ${offen} ${offen > 1 ? 'Kriterien' : 'Kriterium'} offen` : 'Alle Kriterien bewertet'}</small><br>
-        <small>${einzel ? `Gewichteter Durchschnitt${istMss() ? ` (${teilText(ges)} Punkte)` : ''}.` : `Gruppenkriterien ${zahl(anteilG)} %: ${teilText(nG)} · Einzelkriterien ${zahl(100 - anteilG)} %: ${teilText(nE)}.`}${istMss() ? ' In der gewählten Zelle die genaue Punktzahl antippen.' : ''}</small></div>`;
+        <small>${einzel ? `Gewichteter Durchschnitt${istMss() ? ` (${teilText(ges)} Punkte)` : ''}.` : `Gruppenkriterien ${zahl(anteilG)} %: ${teilText(nG)} · Einzelkriterien ${zahl(100 - anteilG)} %: ${teilText(nE)}.`}${istMss() ? ' In der gewählten Zelle die genaue Punktzahl antippen.' : ''}</small>${kapp.gekappt ? `<br><small class="kapp-hinweis">⚠ ${kappText(kapp, +b.kolloquium.kappung)}</small>` : ''}</div>`;
     }
 
     // Checkliste „Festgelegte Inhalte“ – nur in dem Reiter, in dem Vollständigkeit bewertet wird
@@ -701,6 +712,7 @@ function rasterAnsicht(m) {
       kolloSetzen({ an: e.target.checked });
       if (e.target.checked && gTab && !einzel) toast('Das Kolloquium bewertest du im Reiter jeder Person.');
     });
+    $('#kollo-kappung')?.addEventListener('change', e => kolloSetzen({ kappung: +e.target.value }));
     $('#kollo-gewicht')?.addEventListener('change', e => kolloSetzen({ gewicht: Math.min(50, Math.max(5, Math.round(+e.target.value || 20))) }));
     $('#wahl-leeren').addEventListener('click', async () => {
       if (!await frage(gTab ? 'Alle Gruppenwerte und abgehakten Inhalte zurücksetzen?' : 'Alle Klicks für diese Person zurücksetzen?', 'Zurücksetzen', true)) return;
@@ -763,7 +775,7 @@ async function druckeFeedback(m, b, nur) {
   const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · Feedback ${esc(m.titel)}</span><span>Bewertet am ${new Date(b.datum).toLocaleDateString('de-DE')}</span></div>`;
   const bogen = j => {
     const mg = b.mitglieder[j], e = wertFuer(b, ks, j);
-    const ges = noteBerechnen(ks, e.wahl, e.punkte), offen = ks.length - Object.keys(e.wahl).length;
+    const kapp = kappe(b, ks, e, noteBerechnen(ks, e.wahl, e.punkte)), ges = kapp.n, offen = ks.length - Object.keys(e.wahl).length;
     const nG = noteBerechnen(ks, e.wahl, e.punkte, k => k.ebene === 'gruppe'), nE = noteBerechnen(ks, e.wahl, e.punkte, k => k.ebene === 'einzeln');
     const andere = b.mitglieder.filter((x, k) => k !== j).map(x => x.name).join(', ');
     const tr = inhalteTraeger(b, ks, j), ab = new Set(tr?.abgehakt || []);
@@ -773,7 +785,8 @@ async function druckeFeedback(m, b, nur) {
     return `<section class="d-raster d-feedback">
       <div class="fb-kopf"><div><h2>Feedback: ${esc(m.titel)}</h2>
         <div class="d-untertitel"><b>${esc(mg.name)}</b>${b.gruppe ? ` · ${esc(b.gruppe)}` : ''}${andere ? ` · mit ${esc(andere)}` : ''}</div>
-        ${einzel ? '' : `<div class="fb-teile">Gruppenkriterien (${zahl(anteilG)} %): ${teilText(nG)} · Einzelkriterien (${zahl(100 - anteilG)} %): ${teilText(nE)}</div>`}</div>
+        ${einzel ? '' : `<div class="fb-teile">Gruppenkriterien (${zahl(anteilG)} %): ${teilText(nG)} · Einzelkriterien (${zahl(100 - anteilG)} %): ${teilText(nE)}</div>`}
+        ${kapp.gekappt ? `<div class="fb-teile">${kappText(kapp, +b.kolloquium.kappung)}</div>` : ''}</div>
         <div class="fb-note"><small>${istMss() ? 'Punkte' : 'Note'}</small><b>${noteText(ges)}</b>${offen ? `<small>${offen} ${offen > 1 ? 'Kriterien' : 'Kriterium'} nicht bewertet</small>` : ''}</div></div>
       ${rasterTabelle(R, { ks, wahl: e.wahl, punkte: e.punkte, druck: true, ohneEbene: einzel, info: i => ({ art: e.art[i] }) })}
       ${inhalte}${komm}${fuss}</section>`;
