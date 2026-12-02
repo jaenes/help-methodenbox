@@ -721,6 +721,76 @@ window.METHODEN = [
     },
   },
 
+  /* ------------------------------------------------------------ ELEVATOR PITCH */
+  {
+    id: 'elevator-pitch', titel: 'Elevator Pitch', untertitel: 'Überzeugen in 60 Sekunden', icon: '🛗', kategorie: 'produkt',
+    kurz: 'Eine Idee, ein Produkt oder dich selbst in höchstens einer Minute auf den Punkt bringen und überzeugen.',
+    eignetSich: 'Geschäfts- und Projektideen vorstellen, sich im Bewerbungsgespräch oder Praktikum kurz vorstellen, Ergebnisse von Gruppenarbeiten knapp präsentieren, Standpunkte in Diskussionen vertreten',
+    aufwand: 2, niveau: 2, team: { min: 1, max: 1 },
+    tags: ['Pitch', 'Präsentation', 'Vortrag', 'Überzeugen', 'Bewerbung', 'Geschäftsidee', 'Rhetorik', 'Kurzvortrag'],
+    bloecke: [
+      { typ: 'text', text: 'Stell dir vor, du steigst in einen Aufzug – und neben dir steht genau die Person, die über deine Idee entscheidet: die Chefin, ein Investor, die Ausbildungsleitung. Bis die Tür wieder aufgeht, hast du **30 bis 60 Sekunden**. Was sagst du?\n\nGenau das ist ein **Elevator Pitch**: eine kurze, frei gesprochene Präsentation ohne Folien, die neugierig macht und überzeugt. Wer seine Idee in einer Minute erklären kann, hat sie wirklich verstanden.' },
+      { typ: 'tabelle', titel: 'Der Aufbau – fünf Bausteine', kopf: ['Baustein', 'Leitfrage', 'Beispiel: Schüler-Café'], zeilen: [
+        ['**1. Aufhänger**', 'Womit wecke ich sofort Interesse?', '„Wie viele von euch haben heute schon gefrühstückt?“'],
+        ['**2. Problem**', 'Welches Problem oder Bedürfnis gibt es?', '„Jeder Dritte an unserer Schule kommt ohne Frühstück. Der Bäcker ist zehn Minuten entfernt.“'],
+        ['**3. Lösung**', 'Was ist meine Idee – in einem Satz?', '„Wir eröffnen ein Schüler-Café in der Pausenhalle, geführt von der Klasse 11b.“'],
+        ['**4. Nutzen**', 'Was hat mein Gegenüber davon? Was macht die Idee besonders?', '„Frühstück für 1,50 €, und wir lernen dabei Einkauf, Kalkulation und Marketing in der Praxis.“'],
+        ['**5. Aufforderung**', 'Was soll mein Gegenüber jetzt tun?', '„Geben Sie uns den Raum für ein Probehalbjahr – wir legen Ihnen bis Freitag einen Plan vor.“'],
+      ]},
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Ziel und Zielperson klären', text: 'Wen willst du überzeugen – und wovon genau? Eine Ausbildungsleiterin interessiert sich für andere Dinge als Mitschüler:innen oder ein Investor. Notiere in **einem Satz**, was am Ende passieren soll.', warum: 'Ein Pitch ohne klares Ziel bleibt eine nette Rede. Erst wenn du weißt, wer zuhört, kannst du die Argumente wählen, die genau diese Person überzeugen.' },
+        { titel: 'Kernbotschaft finden', text: 'Fasse deine Idee in **einem einzigen Satz** zusammen, den auch jemand ohne Vorwissen versteht. Streiche Fachbegriffe oder erkläre sie.', warum: 'Wenn deine Zuhörer:innen sich nur einen Satz merken, soll es dieser sein. Kannst du die Idee nicht in einem Satz sagen, ist sie noch nicht fertig gedacht.' },
+        { titel: 'Pitch selbst schreiben', text: 'Schreibe deinen Pitch entlang der **fünf Bausteine** – in eigenen Worten und ohne KI. Kurze Sätze, aktive Verben, ein konkretes Beispiel oder eine Zahl. Ziel: **ca. 120–150 Wörter** (≈ 60 Sekunden).', warum: 'Beim Formulieren merkst du, welche Argumente wirklich tragen. Ein selbst geschriebener Pitch klingt nach dir – ein KI-Text fällt beim freien Sprechen und bei der ersten Nachfrage auseinander.' },
+        { titel: 'Kürzen', text: 'Lies laut vor und stoppe die Zeit. Zu lang? Streiche alles, was nicht zu Problem, Lösung oder Nutzen beiträgt. Bleib bei **höchstens 60 Sekunden**.', warum: 'Die Zeitgrenze zwingt dich, Wichtiges von Unwichtigem zu trennen – genau das ist die eigentliche Denkleistung.' },
+        { titel: 'Frei sprechen üben', text: 'Übe so lange, bis du **ohne Ablesen** sprechen kannst. Höchstens eine Karteikarte mit Stichworten. Nimm dich mit dem Handy oder iPad auf, oder pitche vor einer Lernpartnerin, die die Zeit stoppt und Feedback gibt.', warum: 'Ablesen wirkt unsicher und kostet Blickkontakt. Wer frei spricht, wirkt überzeugt – und überzeugt dadurch andere.' },
+        { titel: 'Pitchen und Fragen beantworten', text: 'Stell dich sicher hin, such Blickkontakt, sprich laut und langsam, lächle. Nach dem Pitch kommen oft **Rückfragen** – überlege vorher, welche das sein könnten.', warum: 'Der Pitch öffnet die Tür, das Gespräch danach entscheidet. Wer Rückfragen souverän beantwortet, zeigt, dass mehr hinter der Idee steckt.' },
+      ]},
+      { typ: 'tipp', titel: 'Tipps für einen starken Auftritt', text: '- **Erster Satz zählt:** Starte mit einer Frage, einer überraschenden Zahl oder einer kurzen Szene – nicht mit „Ähm, also ich möchte heute …“.\n- **Pausen nutzen:** Eine kurze Pause vor der Kernbotschaft macht sie wirkungsvoll.\n- **Körpersprache:** fester Stand, Hände sichtbar, Blickkontakt mit mehreren Personen.\n- **Ein Bild im Kopf:** Ein konkretes Beispiel überzeugt mehr als drei abstrakte Argumente.\n- **Immer mit Aufforderung enden:** Sag klar, was dein Gegenüber jetzt tun soll.' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Zu viel Inhalt: Ein Pitch ist kein Referat.\n- Ablesen vom Zettel oder Handy.\n- Fachchinesisch ohne Erklärung.\n- Kein Nutzen für das Gegenüber – nur „ich, ich, ich“.\n- Der Pitch endet einfach, ohne Aufforderung.' },
+      { typ: 'auftrag', text: '- Wähle ein Thema (Geschäftsidee, Projektidee, Produkt aus dem Unterricht oder dich selbst für ein Praktikum).\n- Schreibe deinen Pitch mit den fünf Bausteinen.\n- Übe ihn mit Stoppuhr, bis du ihn frei in höchstens 60 Sekunden halten kannst.\n- Halte deinen Pitch vor der Klasse und beantworte anschließend eine Rückfrage.' },
+    ],
+    verwandt: ['praesentation', 'podcast', 'erklaervideo'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Aufbau und Kernbotschaft', gewicht: 2, stufen: [
+          'Alle fünf Bausteine (Aufhänger, Problem, Lösung, Nutzen, Aufforderung) klar erkennbar; Kernbotschaft in einem Satz auf den Punkt',
+          'Alle Bausteine vorhanden, Kernbotschaft klar',
+          'Die meisten Bausteine vorhanden, Kernbotschaft erkennbar, aber nicht pointiert',
+          'Mehrere Bausteine fehlen, Kernbotschaft unscharf',
+          'Kaum Struktur, Kernbotschaft nicht erkennbar',
+          'Keine Struktur, keine Botschaft',
+        ]},
+        { bereich: 'methode', titel: 'Überzeugungskraft und Zielgruppenbezug', gewicht: 1, stufen: [
+          'Nutzen für die Zielperson überzeugend dargestellt; starker Aufhänger, konkretes Beispiel, klare Aufforderung',
+          'Nutzen gut dargestellt, Aufhänger und Aufforderung vorhanden',
+          'Nutzen erkennbar, Aufhänger oder Aufforderung schwach',
+          'Nutzen kaum erkennbar, wenig Bezug zur Zielperson',
+          'Kein Nutzen erkennbar, wirkt beliebig',
+          'Nicht überzeugend, kein Zielgruppenbezug',
+        ]},
+        { bereich: 'methode', titel: 'Zeitrahmen', gewicht: 1, stufen: [
+          'Zeitrahmen (max. 60 Sekunden) genau eingehalten und gut genutzt',
+          'Zeitrahmen eingehalten',
+          'Zeitrahmen knapp überschritten (bis 15 Sekunden) oder deutlich zu kurz',
+          'Zeitrahmen deutlich überschritten (bis 30 Sekunden)',
+          'Zeitrahmen weit überschritten oder Pitch abgebrochen',
+          'Kein Pitch gehalten',
+        ]},
+        { bereich: 'methode', titel: 'Auftreten und Sprechweise', gewicht: 1, stufen: [
+          'Völlig frei gesprochen; sicherer Stand, Blickkontakt, lebendige Stimme, gezielte Pausen',
+          'Weitgehend frei; gutes Auftreten, verständliche Sprechweise',
+          'Teilweise abgelesen; Auftreten angemessen, Sprechtempo stellenweise zu schnell',
+          'Überwiegend abgelesen; unsicheres Auftreten, wenig Blickkontakt',
+          'Vollständig abgelesen, kaum verständlich',
+          'Kein erkennbares Bemühen um Vortrag',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026). „Aufbau und Kernbotschaft“ doppelt gewichtet. „Auftreten und Sprechweise“ wird automatisch einzeln bewertet. Bei Gruppenarbeit kann jede Person einen Teil pitchen.',
+    },
+  },
+
   /* ------------------------------------------------------------ ERKLÄRVIDEO */
   {
     id: 'erklaervideo', titel: 'Erklärvideo', untertitel: 'Simple Show & Legetechnik', icon: '🎬', kategorie: 'produkt',
