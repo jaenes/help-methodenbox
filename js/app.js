@@ -347,6 +347,14 @@ function seiteStart() {
 /* =====================================================================
    BAUSTEINE (Bildschirm und Druck)
    ===================================================================== */
+/* YouTube: erst nach Klick laden (Zwei-Klick-Lösung, youtube-nocookie) – vorher fließen keine Daten an Google */
+const youtubeId = url => (String(url || '').match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/) || [])[1] || null;
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-video]');
+  if (!k) return;
+  k.outerHTML = `<div class="video-rahmen"><iframe src="https://www.youtube-nocookie.com/embed/${k.dataset.video}?autoplay=1&rel=0" title="${esc(k.dataset.titel || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+});
+
 const BAUSTEIN = {
   text: b => `<section class="blk blk-text">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<div class="md">${md(b.text)}</div></section>`,
   schritte: b => `<section class="blk blk-schritte">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<ol>${(b.schritte || []).map(s => `<li><h4>${esc(s.titel)}</h4><div class="md">${md(s.text)}</div>${s.warum ? `<p class="warum"><b>Warum?</b> ${inline(s.warum)}</p>` : ''}</li>`).join('')}</ol></section>`,
@@ -361,6 +369,18 @@ const BAUSTEIN = {
       <tbody>${(b.zeilen || []).map(z => `<tr>${z.map(c => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`,
   links: b => `<section class="blk">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}<div class="link-liste">${(b.links || []).filter(l => l.url).map(l => `<a class="link-karte" href="${esc(l.url)}" target="_blank" rel="noopener">
       <span class="qr">${qrSicher(l.url)}</span><span><b>${esc(l.titel || l.url)}</b><small>${esc(l.url.replace(/^https?:\/\/(www\.)?/, ''))}</small></span></a>`).join('')}</div></section>`,
+  video: b => {
+    const id = youtubeId(b.url);
+    if (!id) return BAUSTEIN.links({ titel: b.titel, links: [{ titel: b.untertitel || b.titel || 'Video', url: b.url }] });
+    return `<section class="blk blk-video">${b.titel ? `<h3>${esc(b.titel)}</h3>` : ''}
+      <button type="button" class="video-start" data-video="${id}" data-titel="${esc(b.titel || '')}" style="background-image:url('assets/video-platzhalter.svg')">
+        <span class="video-play" aria-hidden="true">▶</span>
+        <span class="video-text"><b>Video abspielen</b><small>Beim Abspielen lädt YouTube das Video. Dabei werden Daten (z. B. deine IP-Adresse) an YouTube/Google übertragen.</small></span>
+      </button>
+      ${b.text ? `<div class="md video-hinweis">${md(b.text)}</div>` : ''}
+      <a class="video-extern" href="${esc(b.url)}" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a>
+      <a class="link-karte video-druck" href="${esc(b.url)}"><span class="qr">${qrSicher(b.url)}</span><span><b>${esc(b.untertitel || b.titel || 'Video')}</b><small>${esc(b.url.replace(/^https?:\/\/(www\.)?/, ''))}</small></span></a></section>`;
+  },
   cornell: () => `<section class="blk"><div class="cornell"><div class="c-kopf"><span>DATUM</span><span>VERANSTALTUNG / THEMA</span></div>
       <div class="c-cue"><b>2. Cue</b><small>Stichwörter, Fragen – nach der Stunde</small></div>
       <div><b>1. Notizen</b><small>Während der Stunde: Stichpunkte, Abkürzungen, Skizzen</small></div>
@@ -952,6 +972,7 @@ const SCHEMA = {
   achtung:  { name: 'Achtung-Kasten', felder: [['titel', 'zeile', 'Überschrift'], ['text', 'md', 'Text']] },
   auftrag:  { name: 'Arbeitsauftrag', felder: [['text', 'md', 'Auftrag']] },
   zitat:    { name: 'Zitat', felder: [['text', 'md', 'Zitat'], ['quelle', 'zeile', 'Quelle']] },
+  video:    { name: 'Video (YouTube, eingebettet)', felder: [['titel', 'zeile', 'Überschrift'], ['url', 'zeile', 'YouTube-Adresse (https://…)'], ['untertitel', 'zeile', 'Titel für den Druck (optional)'], ['text', 'md', 'Hinweis/Auftrag zum Video (optional)']] },
   links:    { name: 'Links & Videos (mit QR)', felder: [['titel', 'zeile', 'Überschrift'], ['links', 'liste', 'Link', [['titel', 'zeile', 'Titel'], ['url', 'zeile', 'Adresse (https://…)']]]] },
   tabelle:  { name: 'Tabelle', felder: [['titel', 'zeile', 'Überschrift'], ['kopf', 'zellen1', 'Kopfzeile (Spalten mit | trennen)'], ['zeilen', 'zellen', 'Zeilen (eine pro Zeile, Spalten mit | trennen)']] },
   bild:     { name: 'Bild', felder: [['titel', 'zeile', 'Überschrift'], ['src', 'zeile', 'Bildadresse (https://… oder assets/…)'], ['alt', 'zeile', 'Beschreibung für Screenreader'], ['unterschrift', 'zeile', 'Bildunterschrift'], ['pdf', 'zeile', 'PDF-Version (optional)']] },
@@ -960,7 +981,7 @@ const SCHEMA = {
   kanban:   { name: 'Kanban-Board', felder: [['spalten', 'json', 'Spalten (JSON)']] },
   rollen:   { name: 'Rollen', felder: [['rollen', 'liste', 'Rolle', [['titel', 'zeile', 'Rolle'], ['wer', 'zeile', 'Wer'], ['text', 'md', 'Aufgabe']]]] },
 };
-const NEUE_BAUSTEINE = ['text', 'schritte', 'tools', 'tipp', 'merke', 'achtung', 'auftrag', 'zitat', 'links', 'tabelle', 'bild', 'karte'];
+const NEUE_BAUSTEINE = ['text', 'schritte', 'tools', 'tipp', 'merke', 'achtung', 'auftrag', 'zitat', 'video', 'links', 'tabelle', 'bild', 'karte'];
 
 const pfadLesen = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
 function pfadSetzen(o, p, v) { const t = p.split('.'); const l = t.pop(); t.reduce((a, k) => a[k], o)[l] = v; }

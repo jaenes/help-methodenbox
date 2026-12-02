@@ -353,6 +353,75 @@ window.METHODEN = [
     },
   },
 
+  /* ------------------------------------------------------------ LERNÜBERSICHT */
+  {
+    id: 'lernuebersicht', titel: 'Lernübersicht', untertitel: 'Alles Wichtige auf einen Blick', icon: '🗺️', kategorie: 'lernen',
+    kurz: 'Den Stoff eines Themas selbst ordnen, verdichten und auf einem Blatt visualisieren – ohne KI.',
+    eignetSich: 'Die Vorbereitung auf Klassenarbeiten und Klausuren, das Zusammenführen verstreuter Mitschriften, das Wiederholen am Ende einer Unterrichtsreihe',
+    aufwand: 3, niveau: 1, team: { min: 1, max: 1 },
+    tags: ['Lernübersicht', 'Lernplakat', 'Zusammenfassung', 'Visualisieren', 'Klausurvorbereitung', 'Canva', 'GoodNotes', 'ohne KI'],
+    bloecke: [
+      { typ: 'text', text: 'Vor einer Klassenarbeit liegt der Stoff oft verstreut im Heft, auf Arbeitsblättern und im Buch. In einer **Lernübersicht** bringst du alles Wichtige zu einem Thema auf **ein einziges Blatt** – geordnet, verdichtet und mit Farben, Symbolen und Skizzen. Das Blatt ist am Ende nur die halbe Miete: Der eigentliche Lerneffekt entsteht, während du entscheidest, was wichtig ist und wie es zusammenhängt.' },
+      { typ: 'video', titel: 'So kann eine Lernübersicht entstehen', url: 'https://www.youtube.com/watch?v=0NXnSn7CC-8', untertitel: 'Video: Eine Lernübersicht für die Schule erstellen',
+        text: 'Achte im Video darauf: Wie ordnet die Schülerin den Stoff auf dem Blatt an? Welche Gestaltungsmittel nutzt sie, damit sie sich Inhalte merken kann? Notiere drei Ideen, die du übernehmen willst.' },
+      { typ: 'achtung', titel: 'Ohne KI', text: 'Erstelle deine Lernübersicht **selbst und ohne KI** – keine Zusammenfassung von ChatGPT, Copilot & Co. und keine KI-generierten Grafiken.\n\nEine KI-Zusammenfassung sieht schnell fertig aus, aber dein Kopf hat dabei nichts gelernt. Das Auswählen, Ordnen und Umformulieren ist genau das Training, auf das es ankommt. Deine Lehrkraft kann dich bitten, deine Übersicht im Gespräch zu erklären.' },
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Material sammeln', text: 'Lege alles zum Thema vor dich: Hefteinträge, Arbeitsblätter, Buchseiten, eigene Notizen. Kläre, **welche Inhalte** in der Klassenarbeit drankommen (Themenliste, Erwartungshorizont, Fragen an die Lehrkraft).', warum: 'Wer weiß, was verlangt wird, kann gezielt auswählen und verschwendet keine Zeit mit Nebensachen.' },
+        { titel: 'Thema in die Mitte, Wesentliches herausfiltern', text: 'Schreib das Thema groß auf ein Blatt im **Querformat**. Geh dein Material durch und markiere nur die **Kernbegriffe, Regeln, Definitionen und Zusammenhänge**. Frage dich bei jedem Punkt: Brauche ich das, um das Thema zu verstehen?', warum: 'Verdichten zwingt dich, den Stoff zu durchdenken. Was du selbst ausgewählt hast, behältst du besser als einen abgeschriebenen Text.' },
+        { titel: 'Struktur festlegen', text: 'Teile das Blatt in Bereiche – einen pro Unterthema. Nutze **Überschriften, Kästen, Pfeile und Tabellen**, um Zusammenhänge sichtbar zu machen. Wichtig ist nicht Schönheit, sondern dass du die Ordnung erklären kannst.', warum: 'Eine feste räumliche Anordnung hilft dir, Inhalte später wiederzufinden – im Kopf erinnerst du dich oft, *wo* auf dem Blatt etwas stand.' },
+        { titel: 'In eigenen Worten schreiben und visualisieren', text: '- Formuliere **in Stichworten und eigenen Worten**, nicht in ganzen abgeschriebenen Sätzen.\n- Lege einen **Farbcode** fest (z. B. Definitionen blau, Beispiele grün, Merkregeln gelb) und halte ihn durch.\n- Ergänze **Symbole, kleine Skizzen und Diagramme**.\n- Wichtige **Zahlen und Formeln groß** hervorheben.', warum: 'Wenn Wort und Bild zusammenkommen, legt dein Gedächtnis zwei Spuren an – das hilft allen Lernenden, nicht nur „visuellen Lerntypen“.' },
+        { titel: 'Anwendung ergänzen', text: 'Füge zu jedem Bereich ein **Beispiel oder eine typische Aufgabe** hinzu – am besten aus dem Unterricht oder dem Buch. Rechne bzw. löse sie einmal selbst.', warum: 'In Klassenarbeiten wird oft Anwendung verlangt, nicht nur Theorie. Wer nur Definitionen auswendig lernt, scheitert an der ersten Transferaufgabe.' },
+        { titel: 'Mit der Übersicht lernen', text: 'Deck Teile der Übersicht ab und erkläre sie dir selbst laut oder einer Lernpartnerin. Zeichne die Übersicht aus dem Gedächtnis nach und vergleiche. Wiederhole das an mehreren Tagen.', warum: 'Das Blatt allein bringt wenig. Erst das aktive Abrufen aus dem Gedächtnis verankert den Stoff langfristig.' },
+      ]},
+      { typ: 'tools', titel: 'Werkzeuge', tools: [
+        { name: 'Papier und Stifte', plus: ['Kein Gerät nötig, keine Ablenkung', 'Von Hand schreiben unterstützt das Merken', 'A3 im Querformat bietet viel Platz'], achtung: ['Vorher grob skizzieren, wo welcher Bereich hinkommt – sonst wird es eng'], tipp: 'Mit 3–4 Farben auskommen, mehr wird unübersichtlich' },
+        { name: 'GoodNotes', plus: ['Handschrift auf dem iPad, beliebig korrigierbar', 'Bereiche lassen sich mit dem Lasso verschieben', 'Leicht als PDF teilen oder abgeben'], achtung: ['Querformat-Papier (A4 oder A3) wählen', 'Nicht in Stickern und Deko versinken'], tipp: 'Eigene Farbpalette mit festem Farbcode anlegen' },
+        { name: 'Canva', plus: ['Mit dem Education-Account kostenlos', 'Tabellen, Formen, Pfeile und Symbole schnell eingefügt', 'Sauberes, gut lesbares Ergebnis'], achtung: ['KI-Funktionen (z. B. „Magic Write“, Bildgenerator) nicht nutzen', 'Vorlagen nur als Raster – Inhalte selbst strukturieren'], tipp: 'Format „Präsentation 16:9“ oder A3 quer wählen und als PDF exportieren' },
+      ]},
+      { typ: 'tipp', titel: 'Checkliste vor der Abgabe', text: '- Steht das Thema klar im Zentrum oder oben?\n- Sind alle festgelegten Inhalte drin – und nichts Überflüssiges?\n- Ist alles in eigenen Worten formuliert?\n- Ist der Farbcode einheitlich und erklärt (kleine Legende)?\n- Gibt es zu jedem Bereich ein Beispiel?\n- Steht unten, woher die Inhalte stammen (Heft, Buch mit Seitenzahl, Website)?\n- Kannst du jeden Teil ohne Spickzettel erklären?' },
+    ],
+    verwandt: ['mindmap', 'lernkarten', 'cornell'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Auswahl und Verdichtung', gewicht: 2, stufen: [
+          'Wesentliches treffsicher ausgewählt und konsequent in eigenen Worten verdichtet; nichts Überflüssiges',
+          'Wesentliches gut ausgewählt, überwiegend in eigenen Worten verdichtet',
+          'Wesentliches erkennbar, teils zu ausführlich oder nah am Ausgangstext',
+          'Auswahl lückenhaft oder zu umfangreich, viel abgeschrieben',
+          'Kaum Auswahl, überwiegend abgeschrieben',
+          'Keine erkennbare Auswahl oder Verdichtung',
+        ]},
+        { bereich: 'methode', titel: 'Struktur und Anordnung', gewicht: 1, stufen: [
+          'Klare, logische Gliederung in Bereiche; Zusammenhänge durch Pfeile, Kästen oder Tabellen sichtbar',
+          'Gut gegliedert, Zusammenhänge überwiegend sichtbar',
+          'Gliederung erkennbar, Zusammenhänge nur teilweise dargestellt',
+          'Gliederung wenig nachvollziehbar, kaum Zusammenhänge',
+          'Ungeordnet, Zusammenhänge fehlen',
+          'Keine Struktur erkennbar',
+        ]},
+        { bereich: 'methode', titel: 'Visualisierung', gewicht: 1, stufen: [
+          'Einheitlicher, erklärter Farbcode; Symbole, Skizzen und Hervorhebungen unterstützen das Verständnis gezielt',
+          'Farben und Symbole sinnvoll und weitgehend einheitlich eingesetzt',
+          'Visualisierung vorhanden, aber nicht immer einheitlich oder hilfreich',
+          'Wenig Visualisierung oder überwiegend dekorativ',
+          'Kaum Visualisierung, Gestaltung lenkt eher ab',
+          'Keine Visualisierung',
+        ]},
+        { bereich: 'methode', titel: 'Lesbarkeit und Sorgfalt', gewicht: 1, stufen: [
+          'Durchgehend gut lesbar, sauber und sorgfältig',
+          'Gut lesbar und sauber',
+          'Überwiegend lesbar, einzelne unordentliche Stellen',
+          'Teilweise schwer lesbar',
+          'Größtenteils schwer lesbar',
+          'Unleserlich',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026). Raster neu formuliert; „Auswahl und Verdichtung“ doppelt gewichtet, weil hier das eigenständige Denken sichtbar wird. Für die Bewertung bietet sich das Mini-Kolloquium an.',
+    },
+  },
+
   /* ------------------------------------------------------------ CORNELL */
   {
     id: 'cornell', titel: 'Cornell-Methode', untertitel: 'Wie ein US-Student', icon: '📝', kategorie: 'lernen',

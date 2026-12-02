@@ -248,6 +248,17 @@ h1, h2, h3, h4 { font-family: var(--schrift-titel); line-height: 1.15; margin: 0
 .tabelle-wrap tr:last-child td { border-bottom: 0; }
 
 .link-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.video-start { position: relative; display: flex; align-items: flex-end; gap: 14px; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); padding: 18px; cursor: pointer; text-align: left; color: #fff; background-color: #1d1b22; background-size: cover; background-position: center; font: inherit; }
+.video-start:hover .video-play { transform: translate(-50%, -50%) scale(1.08); }
+.video-play { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; background: #FE0176; display: grid; place-items: center; font-size: 30px; padding-left: 6px; transition: transform .15s; }
+.video-text b { display: block; font-size: 16px; }
+.video-text small { opacity: .85; font-size: 13px; }
+.video-rahmen { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #000; }
+.video-rahmen iframe { width: 100%; height: 100%; border: 0; display: block; }
+.video-extern { display: inline-block; margin-top: 8px; font-size: 14px; }
+.video-hinweis { margin-top: 10px; }
+.link-karte.video-druck { display: none; }
+@media (max-width: 600px) { .video-play { width: 52px; height: 52px; font-size: 22px; top: 32%; } .video-start { padding: 12px; } .video-text small { font-size: 12px; } }
 .link-karte { display: flex; gap: 14px; align-items: center; background: var(--flaeche); border-radius: var(--radius); box-shadow: var(--schatten); padding: 12px; text-decoration: none; }
 .link-karte:hover { box-shadow: var(--schatten-hoch); }
 .link-karte .qr { width: 64px; height: 64px; flex: none; border-radius: 6px; overflow: hidden; }
@@ -495,6 +506,8 @@ tr.bereich.kollo td { background: color-mix(in srgb, var(--gelb) 30%, var(--flae
   .druck { display: block; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none !important; }
 
+  .video-start, .video-rahmen, .video-extern { display: none !important; }
+  .link-karte.video-druck { display: flex; }
   .d-kopf { display: grid; grid-template-columns: 1fr auto; gap: 4mm 8mm; align-items: start; padding-bottom: 5mm; border-bottom: .4mm solid #111; margin-bottom: 6mm; }
   .d-titel { display: flex; gap: 5mm; align-items: flex-start; }
   .d-blatt { width: 14mm; height: auto; flex: none; margin-top: 1.5mm; }
