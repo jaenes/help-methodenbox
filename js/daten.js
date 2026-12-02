@@ -596,6 +596,7 @@ window.METHODEN = [
     tags: ['Lernplakat', 'Plakat', 'Sicherung', 'Visualisieren', 'Stichpunkte', 'Galeriegang', 'Gestaltung', 'Papier und Stifte'],
     bloecke: [
       { typ: 'text', text: 'Ein **Lernplakat** ist ein großes Merkblatt: Es zeigt die wichtigsten Inhalte eines Themas so, dass man sie **auf einen Blick** erfasst. Dahinter steckt eine einfache Idee: **Was man oft sieht, prägt sich ein.** Hängt das Plakat im Klassenraum, verarbeitest du den Stoff jedes Mal kurz, wenn dein Blick darauf fällt.\n\nDas Lernplakat ist die **einfachste Form** der Plakatmethoden. Wer mehr Text zum Selbstlesen braucht, macht eine **Wandzeitung**; wer Forschungsergebnisse zeigt, ein **wissenschaftliches Poster**.' },
+      { typ: 'bild', src: 'assets/lernplakat-wasserkreislauf.webp', alt: 'Lernplakat zum Thema Der Wasserkreislauf: große Überschrift, in der Mitte ein Wassertropfen, darum vier Stationen mit Symbol und Stichpunkt-Linien – Verdunstung (Sonne), Kondensation (Wolke), Niederschlag (Regenwolke), Sammlung (See und Fluss) –, verbunden durch Pfeile im Kreis.', unterschrift: 'Beispiel: Eine große Überschrift, vier Unterthemen mit je einem Symbol, Pfeile für den Zusammenhang, wenige Farben und viel Weißraum.' },
       { typ: 'tabelle', titel: 'Zwei Einsatzarten', kopf: ['', 'Plakat zum Vortrag', 'Plakat zum Selbstlesen (Galeriegang)'], zeilen: [
         ['**Text**', 'Sehr wenig – nur Stichworte, du erklärst den Rest', 'Etwas mehr – die Stichpunkte müssen ohne dich verständlich sein'],
         ['**Lesbar aus**', 'der letzten Reihe', 'ca. 1–2 Metern'],
