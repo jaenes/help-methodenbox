@@ -824,7 +824,7 @@ window.METHODEN = [
       { typ: 'achtung', titel: 'Typische Fehler', text: '- Zu viele Ideen auf einmal – der Talk wird zum Referat.\n- Folien voller Text, die vorgelesen werden.\n- Auswendig gelernter Text, der monoton heruntergespult wird.\n- Kein persönlicher Bezug, keine Beispiele.\n- Der Schluss verpufft („Ja, das war’s.“).' },
       { typ: 'auftrag', text: '- Finde deine Idee und formuliere sie in einem Satz.\n- Plane deinen Talk mit den fünf Teilen und baue mindestens eine Geschichte oder ein konkretes Beispiel ein.\n- Übe, bis du 5–8 Minuten frei sprechen kannst.\n- Halte deinen Talk und beantworte anschließend Fragen aus dem Publikum.' },
     ],
-    verwandt: ['elevator-pitch', 'praesentation', 'internetrecherche'],
+    verwandt: ['elevator-pitch', 'science-slam', 'praesentation', 'internetrecherche'],
     raster: {
       gewichte: { fach: 50, methode: 50 },
       kriterien: [
@@ -938,6 +938,78 @@ window.METHODEN = [
         ]},
       ],
       pruefen: 'Neue Methode (Dez. 2026), Inhalt und Raster von der Redaktion vorgegeben. Fach 75 % / Methode 25 %.',
+    },
+  },
+
+  /* ------------------------------------------------------------ SCIENCE SLAM */
+  {
+    id: 'science-slam', titel: 'Science Slam', untertitel: 'Wissenschaft mit Showeffekt', icon: '🔬', kategorie: 'produkt', angelegt: '2026-12-02',
+    kurz: 'Ein wissenschaftliches Thema in 5–7 Minuten verständlich, unterhaltsam und fachlich korrekt auf die Bühne bringen – das Publikum kürt den Sieger.',
+    eignetSich: 'Fachthemen aus Gesundheit, Pädagogik, Psychologie und BWL für Laien verständlich machen, Studien und Modelle anschaulich erklären, Unterrichtsreihen mit einem Wettbewerb abschließen',
+    aufwand: 3, niveau: 3, team: { min: 1, max: 2 },
+    tags: ['Science Slam', 'Wissenschaft', 'Vortrag', 'Wettbewerb', 'Gesundheit', 'Pädagogik', 'Psychologie', 'BWL', 'Storytelling', 'Experiment', 'Humor'],
+    bloecke: [
+      { typ: 'text', text: 'Bei einem **Science Slam** treten Forschende gegeneinander an: Jede:r hat ein paar Minuten, um das eigene Fachthema so zu erklären, dass auch Laien es verstehen – und dabei bestens unterhalten werden. Erlaubt ist alles, was hilft: Requisiten, Experimente, Zeichnungen, Rollenspiel, Humor. Am Ende entscheidet **das Publikum**, wer gewinnt.\n\nIm Unterschied zum **TED Talk** steht beim Science Slam die **Wissenschaft** im Mittelpunkt: Du erklärst Fakten, Modelle oder Studien – fachlich korrekt, aber so, dass niemand abschaltet.' },
+      { typ: 'bild', src: 'assets/science-slam.webp', alt: 'Eine Sprecherin mit Mikrofon zeigt begeistert auf einen dampfenden Glaskolben auf einem Labortisch; im Hintergrund eine Kurve und eine Strukturformel, im Vordergrund das Publikum, links der Schriftzug Science Slam.', unterschrift: 'Symbolbild: Beim Science Slam ist alles erlaubt, was das Publikum zum Staunen bringt – solange die Wissenschaft stimmt.' },
+      { typ: 'video', titel: 'Beispiel: „Darm mit Charme“', url: 'https://www.youtube.com/watch?v=MFsTSS7aZ5o', untertitel: 'Video: Giulia Enders – Darm mit Charme (Science Slam Berlin)',
+        text: 'Mit diesem Slam wurde Giulia Enders bekannt – aus dem Vortrag wurde später ein Bestseller. Achte beim Anschauen darauf:\n- Mit welchen **Bildern und Vergleichen** macht sie ein „peinliches“ Thema verständlich?\n- Wie baut sie **Humor** ein, ohne dass der Inhalt leidet?\n- Welche **Fachbegriffe** erklärt sie – und wie?\n- Wie hält sie das Publikum bis zum Schluss bei sich?' },
+      { typ: 'tabelle', titel: 'Themenideen für deinen Slam', kopf: ['Fach', 'Mögliche Themen'], zeilen: [
+        ['**Gesundheit**', 'Was passiert bei einem Herzinfarkt? · Warum Schlaf das beste Medikament ist · Wie das Immunsystem Viren jagt · Was Zucker mit unserem Gehirn macht'],
+        ['**Pädagogik**', 'Wie Babys sprechen lernen · Warum Lob nicht gleich Lob ist · Was Kinder beim Spielen lernen · Bindung – das unsichtbare Band'],
+        ['**Psychologie**', 'Warum wir prokrastinieren · Wie unser Gedächtnis uns austrickst · Gruppenzwang im Experiment · Warum wir an Vorurteilen festhalten'],
+        ['**BWL**', 'Warum Preise auf ,99 enden · Wie Werbung unser Gehirn anspricht · Warum der Supermarkt so aufgebaut ist · Angebot und Nachfrage beim Konzertticket'],
+      ]},
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Thema finden und zuspitzen', text: 'Wähle ein wissenschaftliches Thema aus deinem Fach, das dich selbst fasziniert. Spitze es auf **eine Frage** zu, die neugierig macht – z. B. „Warum vergessen wir Namen, aber nie peinliche Momente?“', warum: 'Eine konkrete Frage gibt deinem Slam Spannung: Das Publikum will die Antwort wissen. Ein ganzes Fachgebiet passt nicht in sieben Minuten.' },
+        { titel: 'Wissenschaftlich recherchieren', text: 'Suche verlässliche Quellen: Fachbücher, Lehrbuch, seriöse Fachportale, Studien (siehe Karte *Internetrecherche*). Notiere zu jeder Aussage die **Quelle**. Verstehe das Thema so gut, dass du es einem Kind erklären könntest.', warum: 'Ein Slam darf lustig sein, aber er muss stimmen. Nur wer ein Thema wirklich verstanden hat, kann es einfach erklären – und Rückfragen beantworten.' },
+        { titel: 'Übersetzen: Bilder, Vergleiche, Beispiele', text: 'Überlege für jeden Fachbegriff einen **Vergleich aus dem Alltag** (Das Immunsystem ist wie …). Plane ein Beispiel, eine kleine Geschichte oder ein Mini-Experiment. Fachbegriffe verwendest du trotzdem – aber du erklärst sie.', warum: 'Vergleiche verbinden Neues mit Bekanntem. So versteht und behält das Publikum auch komplizierte Zusammenhänge.' },
+        { titel: 'Show planen – selbst und ohne KI', text: 'Schreibe deinen Ablauf selbst: **packender Einstieg – Frage – Erklärung in 2–3 Schritten – Aha-Moment – Schluss mit Pointe**. Wähle passende Mittel: Requisiten, Zeichnungen, wenige Folien, eine Mitmach-Aktion fürs Publikum.', warum: 'Humor und Pointen funktionieren nur, wenn sie zu dir passen. Ein selbst entwickelter Ablauf ist der Beweis, dass du das Thema durchdrungen hast.' },
+        { titel: 'Proben', text: 'Übe laut, im Stehen, mit Stoppuhr (**5–7 Minuten**). Probe Experimente und Requisiten vorher. Hol dir Feedback: Was war unklar? Wo hat jemand gelacht? Wo hat jemand abgeschaltet?', warum: 'Timing ist beim Slam alles – Pointen, Experimente und Erklärungen müssen sitzen. Feedback zeigt dir, ob Laien wirklich folgen können.' },
+        { titel: 'Slammen und Fragen beantworten', text: 'Tritt auf, hab Spaß und nimm das Publikum mit. Danach vergibt das Publikum Punkte (z. B. Wertungskarten 1–10 oder eine Umfrage in Microsoft Forms). Beantworte im Anschluss ein bis zwei **Fachfragen**.', warum: 'Die Publikumswertung macht den Slam zum Erlebnis. Die Fachfragen zeigen, dass hinter der Show echtes Wissen steckt.' },
+      ]},
+      { typ: 'tipp', titel: 'Tipps für einen starken Slam', text: '- **Fang mit einem Knall an:** eine verblüffende Zahl, eine Alltagsszene oder eine Frage ans Publikum.\n- **Ein Vergleich sagt mehr als drei Fachbegriffe.**\n- **Bezieh das Publikum ein:** Handzeichen, Mitmach-Experiment, kurze Abstimmung.\n- **Humor ja – auf Kosten anderer nein.**\n- **Der Schluss bleibt hängen:** Endet mit einer Pointe oder einem Satz, den alle mitnehmen.' },
+      { typ: 'achtung', titel: 'Achtung', text: '- **Sicherheit geht vor:** Experimente nur nach Absprache mit der Lehrkraft und nur, wenn sie ungefährlich sind – keine offenen Flammen, Chemikalien oder Trockeneis ohne Aufsicht.\n- Show ohne Inhalt: Lacher allein ersetzen keine Wissenschaft.\n- Fachlich falsch vereinfacht: Vereinfachen ja, verfälschen nein.\n- Folien voller Text oder vorgelesene Karteikarten.\n- Keine Quellen: Auch beim Slam musst du belegen können, was du sagst.' },
+      { typ: 'auftrag', text: '- Wähle ein wissenschaftliches Thema aus deinem Fach und formuliere eine Leitfrage.\n- Recherchiere mit verlässlichen Quellen und notiere sie.\n- Entwickle einen Slam von 5–7 Minuten mit mindestens einem Vergleich, einem Beispiel und einem Show-Element.\n- Tritt beim Klassen-Slam auf und beantworte die Fachfragen des Publikums.\n- Gib deine Quellenliste ab.' },
+    ],
+    verwandt: ['ted-talk', 'elevator-pitch', 'poster'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Verständlichkeit für Laien', gewicht: 2, stufen: [
+          'Komplexes Thema durchgehend verständlich erklärt; treffende Vergleiche und Beispiele; Fachbegriffe sauber eingeführt; fachlich korrekt vereinfacht',
+          'Gut verständlich, passende Vergleiche; Fachbegriffe erklärt',
+          'Überwiegend verständlich, einzelne Stellen zu fachlich oder zu stark vereinfacht',
+          'Für Laien nur teilweise verständlich; Fachbegriffe kaum erklärt',
+          'Kaum verständlich oder fachlich verfälscht',
+          'Nicht verständlich, kein wissenschaftlicher Kern',
+        ]},
+        { bereich: 'methode', titel: 'Kreativität und Show-Elemente', gewicht: 1, stufen: [
+          'Originelle Idee; Humor, Requisiten, Experiment oder Mitmach-Aktion unterstützen den Inhalt gezielt',
+          'Kreative Elemente passend eingesetzt',
+          'Einzelne Show-Elemente, Bezug zum Inhalt nicht immer klar',
+          'Kaum kreative Elemente, wirkt wie ein Referat',
+          'Show-Elemente lenken vom Inhalt ab oder fehlen ganz',
+          'Keine erkennbare Gestaltung',
+        ]},
+        { bereich: 'methode', titel: 'Auftreten und Publikumskontakt', gewicht: 1, stufen: [
+          'Frei, lebendig und sicher; Publikum wird einbezogen; Fachfragen souverän beantwortet',
+          'Sicheres, weitgehend freies Auftreten; Fragen gut beantwortet',
+          'Teilweise abgelesen; Publikumskontakt stellenweise; Fragen teilweise beantwortet',
+          'Überwiegend abgelesen, wenig Kontakt; Fragen oberflächlich beantwortet',
+          'Unsicher und kaum verständlich; Fragen kaum beantwortet',
+          'Kein Auftritt',
+        ]},
+        { bereich: 'methode', titel: 'Aufbau und Zeitrahmen', gewicht: 1, stufen: [
+          'Spannender Bogen von Leitfrage bis Pointe; Zeitrahmen (5–7 Min.) genau eingehalten',
+          'Klarer Aufbau; Zeitrahmen eingehalten',
+          'Aufbau erkennbar, Schluss schwach; Zeit leicht abweichend',
+          'Aufbau sprunghaft; Zeit deutlich abweichend',
+          'Kein erkennbarer Aufbau; Zeitrahmen weit verfehlt',
+          'Abgebrochen',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026). Die Publikumswertung ist Teil der Show und fließt nicht in die Note ein. „Auftreten und Publikumskontakt“ wird automatisch einzeln bewertet. Fachfragen nach dem Slam eignen sich als Mini-Kolloquium.',
     },
   },
 
