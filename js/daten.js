@@ -679,7 +679,7 @@ window.METHODEN = [
         { titel: 'PPT Schule – Gestaltungsideen', url: 'https://www.tiktok.com/@ppt.schule' },
       ]},
     ],
-    verwandt: ['internetrecherche', 'poster', 'screencast'],
+    verwandt: ['ted-talk', 'elevator-pitch', 'internetrecherche', 'poster'],
     raster: {
       gewichte: { fach: 75, methode: 25 },
       kriterien: [
@@ -751,7 +751,7 @@ window.METHODEN = [
       { typ: 'achtung', titel: 'Typische Fehler', text: '- Zu viel Inhalt: Ein Pitch ist kein Referat.\n- Ablesen vom Zettel oder Handy.\n- Fachchinesisch ohne Erklärung.\n- Kein Nutzen für das Gegenüber – nur „ich, ich, ich“.\n- Der Pitch endet einfach, ohne Aufforderung.' },
       { typ: 'auftrag', text: '- Wähle ein Thema (Geschäftsidee, Projektidee, Produkt aus dem Unterricht oder dich selbst für ein Praktikum).\n- Schreibe deinen Pitch mit den fünf Bausteinen.\n- Übe ihn mit dem Aufzug-Video oder einer Stoppuhr, bis du ihn frei in höchstens 60 Sekunden halten kannst.\n- Halte deinen Pitch vor der Klasse und beantworte anschließend eine Rückfrage.' },
     ],
-    verwandt: ['praesentation', 'podcast', 'erklaervideo'],
+    verwandt: ['ted-talk', 'praesentation', 'podcast'],
     raster: {
       gewichte: { fach: 50, methode: 50 },
       kriterien: [
@@ -790,6 +790,78 @@ window.METHODEN = [
         ]},
       ],
       pruefen: 'Neue Methode (Dez. 2026). „Aufbau und Kernbotschaft“ doppelt gewichtet. „Auftreten und Sprechweise“ wird automatisch einzeln bewertet. Bei Gruppenarbeit kann jede Person einen Teil pitchen.',
+    },
+  },
+
+  /* ------------------------------------------------------------ TED TALK */
+  {
+    id: 'ted-talk', titel: 'TED Talk', untertitel: 'Eine Idee, die sich lohnt', icon: '🎤', kategorie: 'produkt', angelegt: '2026-12-02',
+    kurz: 'Eine einzige Idee in 5–8 Minuten frei, persönlich und mitreißend vortragen – mit wenigen Bildern statt vieler Folien.',
+    eignetSich: 'Standpunkte und Ideen überzeugend vertreten, Projektergebnisse oder Erfahrungen (z. B. aus dem Praktikum) vorstellen, ein Thema für andere greifbar machen; das Zwischending zwischen Elevator Pitch und klassischer Präsentation',
+    aufwand: 3, niveau: 3, team: { min: 1, max: 1 },
+    tags: ['TED', 'TEDx', 'Vortrag', 'Rede', 'Storytelling', 'Präsentation', 'Rhetorik', 'Freies Sprechen', 'Bühne'],
+    bloecke: [
+      { typ: 'text', text: '**TED** steht für *Technology, Entertainment, Design* – eine Konferenz, deren Vorträge unter dem Motto „Ideas worth spreading“ weltweit Millionen Menschen erreichen. Ein TED Talk ist **kein Referat**: Statt möglichst viel Wissen zu präsentieren, stellst du **eine einzige Idee** in den Mittelpunkt und erzählst sie so, dass dein Publikum sie mitnimmt und weitererzählt.\n\nIm Vergleich: Ein **Elevator Pitch** dauert eine Minute und will überzeugen. Eine **Präsentation** informiert ausführlich, meist mit vielen Folien. Ein **TED Talk** liegt dazwischen – **5 bis 8 Minuten**, frei gesprochen, persönlich und mit höchstens ein paar Bildern.' },
+      { typ: 'video', titel: 'Beispiel: ein TEDx-Talk', url: 'https://www.youtube.com/watch?v=Cn2ZqaOduUA', untertitel: 'Video: Bald ersetzt von der KI? – Johannes Hartl, TEDxSalzburg',
+        text: 'Achte beim Anschauen nicht nur auf den Inhalt, sondern auf das **Wie**:\n- Wie beginnt der Redner – womit fängt er dein Interesse ein?\n- Was ist seine **eine** zentrale Idee? Formuliere sie in einem Satz.\n- Wo erzählt er persönlich oder mit Beispielen?\n- Wie setzt er Stimme, Pausen, Blick und Bewegung ein?\n- Wie endet der Talk – was sollst du mitnehmen?' },
+      { typ: 'tabelle', titel: 'Der Aufbau eines TED Talks', kopf: ['Teil', 'Dauer (ca.)', 'Worum es geht'], zeilen: [
+        ['**1. Einstieg**', '30–60 Sek.', 'Eine Frage, eine überraschende Zahl, eine kurze Szene oder ein persönliches Erlebnis – kein „Ich stelle euch heute … vor“.'],
+        ['**2. Die Idee**', '30 Sek.', 'Die Kernidee klar in einem Satz aussprechen: Was soll das Publikum am Ende anders sehen?'],
+        ['**3. Entfaltung**', '3–5 Min.', 'Die Idee Schritt für Schritt aufbauen: zwei bis drei Gedanken, jeweils mit **Beispiel, Geschichte oder Beleg**. Fachbegriffe erklären, Zusammenhänge zeigen.'],
+        ['**4. Wendepunkt**', '30–60 Sek.', 'Der „Aha-Moment“: Was folgt daraus? Was ändert sich, wenn man die Idee ernst nimmt? Auch einen Einwand aufgreifen und beantworten.'],
+        ['**5. Schluss**', '30–60 Sek.', 'Zurück zum Einstieg (Kreis schließen), die Idee noch einmal auf den Punkt bringen und mit einem Bild, einer Frage oder einem Aufruf enden.'],
+      ]},
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Eine Idee finden', text: 'Wähle ein Thema, das dich wirklich interessiert, und spitze es auf **eine Idee** zu – nicht „Klimawandel“, sondern z. B. „Warum unser Schulweg mehr CO₂ verursacht als die Heizung“. Teste: Kannst du die Idee in **einem Satz** sagen, der neugierig macht?', warum: 'Wer alles sagen will, sagt am Ende nichts. Eine scharf formulierte Idee gibt deinem Talk Richtung – und bleibt beim Publikum hängen.' },
+        { titel: 'Recherchieren und belegen', text: 'Sammle Fakten, Beispiele und Zahlen, die deine Idee stützen. Notiere zu jeder Information die **Quelle** (siehe Karte *Internetrecherche*). Prüfe auch Gegenargumente.', warum: 'Eine Idee überzeugt nur, wenn sie trägt. Belege machen deinen Talk glaubwürdig, und wer Einwände kennt, kann sie souverän beantworten.' },
+        { titel: 'Den roten Faden bauen', text: 'Ordne deine Gedanken nach den **fünf Teilen** (Tabelle oben). Schreibe Stichworte auf Karteikarten oder ein kurzes Skript – **selbst und ohne KI**. Jede Karte beantwortet: Was soll das Publikum hier verstehen oder fühlen?', warum: 'Der rote Faden entsteht beim Ordnen deiner eigenen Gedanken. Ein KI-Skript klingt glatt, aber nicht nach dir – und du merkst es spätestens, wenn du frei sprechen sollst.' },
+        { titel: 'Geschichten und Bilder einbauen', text: 'Ergänze mindestens **ein persönliches Erlebnis oder ein konkretes Beispiel**. Wenn du Folien nutzt: **wenige Bilder, kaum Text** – höchstens eine Folie pro Minute. Ein Gegenstand (Requisite) kann mehr sagen als eine Folie.', warum: 'Menschen merken sich Geschichten und Bilder viel besser als Aufzählungen. Folien sollen deine Worte verstärken, nicht ersetzen.' },
+        { titel: 'Frei sprechen üben', text: 'Übe laut, im Stehen, mit Stoppuhr. Nimm dich auf oder trage vor einer Lernpartnerin vor. Ziel: **frei sprechen**, höchstens mit Stichwortkarten. Achte auf Pausen, Blickkontakt und einen festen Stand.', warum: 'Erst beim lauten Üben merkst du, wo der Talk hakt oder zu lang ist. Wer frei spricht, wirkt überzeugt – und gewinnt das Vertrauen des Publikums.' },
+        { titel: 'Auf die Bühne', text: 'Markiere einen „roten Punkt“ (Teppich, Klebeband) als Bühne. Halte deinen Talk und beantworte danach **ein bis zwei Fragen** aus dem Publikum.', warum: 'Die kleine Bühne macht den Vortrag zu einem besonderen Moment. Die Fragen zeigen, dass du deine Idee wirklich verstanden hast.' },
+      ]},
+      { typ: 'tipp', titel: 'Wirkung auf der Bühne', text: '- **Die ersten 10 Sekunden zählen:** Starte direkt mit deinem Einstieg, ohne Begrüßungsfloskeln.\n- **Pausen sind deine Freunde:** Vor und nach wichtigen Sätzen kurz schweigen.\n- **Bewegung mit Absicht:** Steh ruhig, geh nur bei einem neuen Gedanken ein paar Schritte.\n- **Sprich mit Menschen, nicht mit der Wand:** Blickkontakt zu verschiedenen Personen im Raum.\n- **Sei du selbst:** Deine Begeisterung für das Thema ist wichtiger als perfekte Formulierungen.' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Zu viele Ideen auf einmal – der Talk wird zum Referat.\n- Folien voller Text, die vorgelesen werden.\n- Auswendig gelernter Text, der monoton heruntergespult wird.\n- Kein persönlicher Bezug, keine Beispiele.\n- Der Schluss verpufft („Ja, das war’s.“).' },
+      { typ: 'auftrag', text: '- Finde deine Idee und formuliere sie in einem Satz.\n- Plane deinen Talk mit den fünf Teilen und baue mindestens eine Geschichte oder ein konkretes Beispiel ein.\n- Übe, bis du 5–8 Minuten frei sprechen kannst.\n- Halte deinen Talk und beantworte anschließend Fragen aus dem Publikum.' },
+    ],
+    verwandt: ['elevator-pitch', 'praesentation', 'internetrecherche'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Kernidee und roter Faden', gewicht: 2, stufen: [
+          'Eine klare, prägnante Idee; durchgehend schlüssig aufgebaut von Einstieg bis Schluss; Kreis wird geschlossen',
+          'Klare Idee, gut nachvollziehbarer Aufbau',
+          'Idee erkennbar, Aufbau stellenweise sprunghaft',
+          'Idee unscharf oder mehrere Ideen nebeneinander; roter Faden nur in Ansätzen',
+          'Keine erkennbare Idee, ungeordnet',
+          'Weder Idee noch Struktur erkennbar',
+        ]},
+        { bereich: 'methode', titel: 'Einstieg, Beispiele und Storytelling', gewicht: 1, stufen: [
+          'Packender Einstieg; persönliche Geschichte oder treffende Beispiele machen die Idee greifbar; starker Schluss',
+          'Guter Einstieg und passende Beispiele, Schluss rundet ab',
+          'Einstieg und Beispiele vorhanden, aber wenig lebendig',
+          'Einstieg schwach, kaum Beispiele',
+          'Kein Einstieg, keine Beispiele, Schluss fehlt',
+          'Nicht erkennbar',
+        ]},
+        { bereich: 'methode', titel: 'Auftreten und freies Sprechen', gewicht: 1, stufen: [
+          'Völlig frei; sichere Körpersprache, Blickkontakt, lebendige Stimme, gezielte Pausen',
+          'Weitgehend frei mit Stichworten; sicheres Auftreten',
+          'Teilweise abgelesen; Auftreten angemessen',
+          'Überwiegend abgelesen; unsicher, wenig Blickkontakt',
+          'Vollständig abgelesen, kaum verständlich',
+          'Kein Vortrag erkennbar',
+        ]},
+        { bereich: 'methode', titel: 'Visualisierung und Zeitrahmen', gewicht: 1, stufen: [
+          'Wenige, starke Bilder oder Requisiten verstärken die Idee; Zeitrahmen (5–8 Min.) genau eingehalten',
+          'Visualisierung unterstützt gut; Zeitrahmen eingehalten',
+          'Visualisierung teils textlastig; Zeit leicht über- oder unterschritten',
+          'Folien überladen oder ohne Bezug; Zeit deutlich abweichend',
+          'Visualisierung lenkt ab; Zeitrahmen weit verfehlt',
+          'Keine sinnvolle Visualisierung, Vortrag abgebrochen',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026). „Kernidee und roter Faden“ doppelt gewichtet. „Auftreten und freies Sprechen“ wird automatisch einzeln bewertet. Für die Fragen nach dem Talk bietet sich das Mini-Kolloquium an.',
     },
   },
 
