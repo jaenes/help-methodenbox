@@ -287,6 +287,8 @@ h1, h2, h3, h4 { font-family: var(--schrift-titel); line-height: 1.15; margin: 0
 /* ---------------------------------------------------------------- Bewertungsraster */
 .raster-leiste { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
 .raster-leiste .hinweis { color: var(--text-2); font-size: 14px; }
+.raster-disclaimer { background: color-mix(in srgb, var(--gelb) 22%, var(--flaeche)); border-left: 4px solid var(--gelb); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+.d-disclaimer { font-size: 9pt; font-style: italic; margin: 0 0 8px; }
 .raster-wrap { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--schatten); background: var(--flaeche); }
 table.raster { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 13.5px; table-layout: fixed; }
 table.raster th, table.raster td { border: 1px solid var(--linie); padding: 9px 10px; vertical-align: top; text-align: left; }

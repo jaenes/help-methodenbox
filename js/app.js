@@ -104,6 +104,9 @@ const alleMethoden = () => P.methoden();
 const methode = id => P.methode(id);
 const fehlerToast = e => { console.error(e); toast('Fehler: ' + (e.message || e)); };
 
+/* Hinweis für Schüler:innen: Das Raster ist eine Vorlage, die Lehrkraft passt es an */
+const SCHUELER_DISCLAIMER = 'Dieses Raster ist eine Vorlage. Deine Lehrkraft kann die Gewichtung der Bereiche und Kriterien für eure Klasse anpassen, Texte ändern und Kriterien ergänzen (z. B. ein kurzes Kolloquium, in dem du dein Produkt erklärst). Verbindlich ist, was deine Lehrkraft euch nennt.';
+
 /* Raster der Lehrkraft (angepasste Gewichte/Texte) liegt getrennt von der Vorlage */
 function rasterFuer(m) {
   if (!m.raster) return null;
@@ -627,6 +630,7 @@ function rasterAnsicht(m) {
           <button class="knopf klein" id="raster-pdf">⤓ Leeres Raster</button>
         </div>
       </div>
+      ${!lehr && !red ? `<div class="raster-disclaimer" role="note"><b>ⓘ Hinweis</b> ${SCHUELER_DISCLAIMER}</div>` : ''}
       ${modus === 'bewerten' ? bewertenHTML() : `${modus === 'anpassen' ? gewichtEditor(r) : ''}
       <div class="raster-wrap">${rasterTabelle(r, { editierbar: modus === 'anpassen', redaktion: red })}</div>
       <div class="raster-fuss">${modus === 'anpassen' ? 'Zellen direkt anklicken und Text ändern. ' : ''}<b>Gruppe</b> = gilt für alle im Team, <b>Einzeln</b> = wird für jede Person bewertet. Fachkompetenz-Kriterien stammen aus dem gemeinsamen Standardblock.</div>`}`;
@@ -930,6 +934,7 @@ function fuelleDruck(m, nurRaster, r) {
   const fuss = `<div class="d-fuss"><span>HeLP Methodenbox 2.0 · ${esc(m.titel)}</span><span>Stand ${new Date().toLocaleDateString('de-DE')}</span></div>`;
   const raster = r ? `<section class="d-raster"><h2>Bewertungsraster ${esc(m.titel)}</h2>
       <div class="d-untertitel">Fachkompetenz ${zahl(r.gewichte.fach)} % · Methodenkompetenz ${zahl(r.gewichte.methode)} %</div>
+      ${zustand.rolle === 'schueler' ? `<div class="d-disclaimer">${SCHUELER_DISCLAIMER}</div>` : ''}
       ${rasterTabelle(r)}${r.inhalte?.length ? `<div class="d-inhalte"><b>Festgelegte Inhalte</b> (Anteil erfasst → Stufe „Vollständigkeit“): ${r.inhalte.map(t => `<span>☐ ${esc(t)}</span>`).join('')}</div>` : ''}<div class="raster-fuss">Name: ______________________ &nbsp; Klasse: ________ &nbsp; Datum: __________ &nbsp; Note: ______</div>${fuss}</section>` : '';
   $('#druck').innerHTML = `${nurRaster ? '' : `${kopf}<div class="d-inhalt">${bausteineHTML(m)}${verwandt ? `<div class="verwandt">Passt dazu: ${esc(verwandt)}</div>` : ''}${r ? '' : fuss}</div>`}
     ${raster}`;
