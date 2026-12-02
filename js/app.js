@@ -533,14 +533,26 @@ function rasterAnsicht(m) {
     : 'Bewertungen werden nur in diesem Browser auf diesem Gerät gespeichert – nicht in SharePoint und nicht in der Cloud. Drucke die Feedbackbögen aus oder sichere sie als PDF und lösche die Bewertung danach.';
   const leer = () => ({ wahl: {}, punkte: {}, abgehakt: [], kommentar: '' });
   const datumText = d => new Date(d).toLocaleDateString('de-DE');
-  const bewName = b => b.gruppe || b.mitglieder.map(x => x.name).join(', ');
+  const bewName = b => b.mitglieder.length === 1
+    ? b.mitglieder[0].name + (b.gruppe ? ` (${b.gruppe})` : '')
+    : b.gruppe || b.mitglieder.map(x => x.name).join(', ');
 
+  // Formular: Einzel- oder Gruppenbewertung (Eingaben bleiben beim Umschalten erhalten)
+  let bfArt = null, bfWerte = null;
   const startFormular = b => {
     const bearbeiten = formular === 'namen' && b;
-    return `<div class="kasten bew-start"><h4>${bearbeiten ? 'Gruppe bearbeiten' : 'Neue Bewertung'}</h4>
+    const art = bfArt || (bearbeiten ? (b.mitglieder.length > 1 ? 'gruppe' : 'einzeln') : speicher.lies('bewArt', 'einzeln'));
+    const w = bfWerte || { gruppe: bearbeiten ? b.gruppe : '', namen: bearbeiten ? b.mitglieder.map(x => x.name).join('\n') : '' };
+    const einzelArt = art === 'einzeln';
+    return `<div class="kasten bew-start"><h4>${bearbeiten ? (einzelArt ? 'Bewertung bearbeiten' : 'Gruppe bearbeiten') : 'Neue Bewertung'}</h4>
       <div class="formular">
-        <label>Gruppe / Bezeichnung (optional)<input type="text" id="bf-gruppe" value="${esc(bearbeiten ? b.gruppe : '')}" placeholder="z. B. Gruppe 3 – 11b"></label>
-        <label>Schüler:innen – ein Name pro Zeile<textarea id="bf-namen" rows="5" placeholder="Bei Einzelarbeit nur einen Namen eintragen">${esc(bearbeiten ? b.mitglieder.map(x => x.name).join('\n') : '')}</textarea></label>
+        <div class="segment bf-art">${[['einzeln', '👤 Einzelbewertung'], ['gruppe', '👥 Gruppenbewertung']].map(([k, t]) => `<button type="button" class="${art === k ? 'an' : ''}" data-bfart="${k}">${t}</button>`).join('')}</div>
+        ${einzelArt
+          ? `<label>Name der Schülerin / des Schülers<input type="text" id="bf-namen" value="${esc(w.namen.split('\n')[0] || '')}" placeholder="Vor- und Nachname" autocomplete="off"></label>
+        <label>Klasse / Bezeichnung (optional)<input type="text" id="bf-gruppe" value="${esc(w.gruppe)}" placeholder="z. B. 11b"></label>`
+          : `<label>Gruppe / Bezeichnung (optional)<input type="text" id="bf-gruppe" value="${esc(w.gruppe)}" placeholder="z. B. Gruppe 3 – 11b"></label>
+        <label>Schüler:innen – ein Name pro Zeile<textarea id="bf-namen" rows="5" placeholder="Anna&#10;Ben&#10;Cem">${esc(w.namen)}</textarea></label>
+        <small style="color:var(--text-3)">Jede:r bekommt eine eigene Note: Gruppenkriterien bewertest du einmal für alle, Einzelkriterien pro Person.</small>`}
         <div class="knopf-reihe"><button class="knopf primaer" id="bf-ok">${bearbeiten ? 'Übernehmen' : 'Bewertung starten'}</button>${liste.length ? '<button class="knopf geist" id="bf-abbr">Abbrechen</button>' : ''}</div>
         <div class="anonym">🔒 <span>${ortText()}</span></div>
       </div></div>`;
@@ -696,6 +708,13 @@ function rasterAnsicht(m) {
     }
     const neuZeichnen = () => { const y = scrollY; zeichne(); scrollTo(0, y); };
     // Start- / Namensformular
+    $$('[data-bfart]').forEach(x => x.addEventListener('click', () => {
+      const alt = bfWerte?.namen || '';
+      const namenNeu = $('#bf-namen').value;
+      // beim Wechsel Gruppe → Einzel bleiben die übrigen Namen gemerkt
+      bfWerte = { gruppe: $('#bf-gruppe').value, namen: $('#bf-namen').tagName === 'INPUT' ? [namenNeu, ...alt.split('\n').slice(1)].join('\n') : namenNeu };
+      bfArt = x.dataset.bfart; speicher.schreib('bewArt', bfArt); zeichne();
+    }));
     $('#bf-ok')?.addEventListener('click', () => {
       const namen = [...new Set($('#bf-namen').value.split('\n').map(t => t.trim()).filter(Boolean))];
       if (!namen.length) namen.push('Schüler:in 1');
@@ -709,9 +728,9 @@ function rasterAnsicht(m) {
         liste.unshift(neu); aktiv = neu.id;
       }
       reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0;
-      formular = null; sichere(); zeichne();
+      formular = null; bfArt = bfWerte = null; sichere(); zeichne();
     });
-    $('#bf-abbr')?.addEventListener('click', () => { formular = null; zeichne(); });
+    $('#bf-abbr')?.addEventListener('click', () => { formular = null; bfArt = bfWerte = null; zeichne(); });
     const b = bew();
     if (!b || formular) return;
     const ks = bewKs(b), einzel = b.mitglieder.length === 1;
@@ -719,8 +738,8 @@ function rasterAnsicht(m) {
     const ziel = gTab ? b.gemeinsam : b.mitglieder[reiter];
 
     $('#bew-wahl').addEventListener('change', e => { aktiv = e.target.value; reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0; zeichne(); });
-    $('#bew-neu').addEventListener('click', () => { formular = 'neu'; zeichne(); });
-    $('#bew-namen').addEventListener('click', () => { formular = 'namen'; zeichne(); });
+    $('#bew-neu').addEventListener('click', () => { formular = 'neu'; bfArt = bfWerte = null; zeichne(); });
+    $('#bew-namen').addEventListener('click', () => { formular = 'namen'; bfArt = bfWerte = null; zeichne(); });
     $('#bew-loeschen').addEventListener('click', async () => {
       if (!await frage(`Bewertung „${bewName(b)}“ löschen? Das kann nicht rückgängig gemacht werden.`, 'Löschen', true)) return;
       try { await P.loescheBewertung(m.id, b.id); } catch (e) { fehlerToast(e); return; }
