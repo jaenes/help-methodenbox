@@ -79,7 +79,8 @@ Sobald `clientId`, `tenantId` und `sharepoint.host` gesetzt sind, schaltet die M
 2. Die Methodenbox im Browser öffnen (appUrl) und dich als Mitglied der Redaktion anmelden.
 3. Oben auf **Einrichten**:
    - **Listen anlegen** – legt *Methoden, Reflexionen, Tipps, Raster, Bewertungen* mit allen Spalten an.
-   - **Methoden importieren** – übernimmt die 9 Methoden aus `js/daten.js`.
+   - **Methoden importieren** – übernimmt die Methoden aus `js/daten.js`, die noch nicht in der Liste stehen. Später ergänzte Methoden importierst du genauso; sie erscheinen ab dem Import 30 Tage lang als „Neu“ und im Fähnchen auf der Startseite.
+   - **Aktualisiert-Hinweis:** Im Editor gibt es beim Veröffentlichen das Häkchen „als aktualisiert markieren“ (mit optionalem Satz „Was ist neu?“). Die Methode erscheint dann 30 Tage lang als „↻ Aktualisiert“. Welche Hinweise jemand schon angesehen hat, speichert nur das jeweilige Gerät – keine Personendaten.
 
 ## 6. Berechtigungen in SharePoint
 

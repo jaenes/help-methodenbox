@@ -81,7 +81,7 @@ const teamIcons = t => skala(Math.min(t.max, 5), Math.min(t.max, 5), '🧑‍�
 /* ---------------------------------------------------------------- Zustand */
 const zustand = {
   rolle: speicher.lies('rolle', 'schueler'),
-  suche: '', kat: null, niveau: null, aufwandMax: 5, team: 'alle', nurRaster: false, nurFreigabe: true,
+  suche: '', kat: null, niveau: null, aufwandMax: 5, team: 'alle', nurRaster: false, nurFreigabe: true, nurNeu: false,
   freigabeBearbeiten: false,
   skala: speicher.lies('skala', 'noten'), // 'noten' (1–6) oder 'mss' (15–0 Punkte)
 };
@@ -103,6 +103,22 @@ const P = window.P;
 const alleMethoden = () => P.methoden();
 const methode = id => P.methode(id);
 const fehlerToast = e => { console.error(e); toast('Fehler: ' + (e.message || e)); };
+
+/* ---------------------------------------------------------------- Neu & aktualisiert
+   angelegt / aktualisiert: Datum (JJJJ-MM-TT) in der Methode. „angelegt“ setzt der Editor bzw.
+   der Import automatisch, „aktualisiert“ setzt die Redaktion bewusst beim Veröffentlichen.
+   Beides gilt 30 Tage. Welche Hinweise schon angesehen wurden, merkt sich nur das Gerät. */
+const FRISCH_TAGE = 30;
+const jetzt = () => new Date().toISOString();  // mit Uhrzeit, damit auch Änderungen am selben Tag wieder auffallen
+const alsDatum = d => new Date(d.length > 10 ? d : d + 'T12:00:00');
+const tageHer = d => (Date.now() - alsDatum(d).getTime()) / 864e5;
+function frisch(m) {
+  if (m.angelegt && tageHer(m.angelegt) <= FRISCH_TAGE) return { art: 'neu', datum: m.angelegt };
+  if (m.aktualisiert && tageHer(m.aktualisiert) <= FRISCH_TAGE) return { art: 'aktualisiert', datum: m.aktualisiert, hinweis: m.aktualisiertHinweis };
+  return null;
+}
+const datumKurz = d => alsDatum(d).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+const frischPille = f => f ? `<span class="pille frisch ${f.art}" title="${f.art === 'neu' ? 'Neu seit' : 'Aktualisiert am'} ${datumKurz(f.datum)}${f.hinweis ? ' – ' + esc(f.hinweis) : ''}">${f.art === 'neu' ? '✨ Neu' : '↻ Aktualisiert'}</span>` : '';
 
 /* Hinweis für Schüler:innen: Das Raster ist eine Vorlage, die Lehrkraft passt es an */
 const SCHUELER_DISCLAIMER = 'Dieses Raster ist eine Vorlage. Deine Lehrkraft kann die Gewichtung der Bereiche und Kriterien für eure Klasse anpassen, Texte ändern und Kriterien ergänzen (z. B. ein kurzes Kolloquium, in dem du dein Produkt erklärst). Verbindlich ist, was deine Lehrkraft euch nennt.';
@@ -220,13 +236,25 @@ function seiteStart() {
   const lehr = zustand.rolle !== 'schueler';
   const fgTeams = P.freigabeAusTeams() || P.imTeams;
   const app = $('#app');
+  // Neue/aktualisierte Methoden (bei aktiver Freigabe nur aus der Auswahl)
+  const sichtbar = alleMethoden().filter(m => !(fg && fg.ids.length && zustand.nurFreigabe && !zustand.freigabeBearbeiten) || fg.ids.includes(m.id));
+  const frische = sichtbar.map(m => ({ m, f: frisch(m) })).filter(x => x.f);
+  if (!frische.length) zustand.nurNeu = false;
+  const gesehen = speicher.lies('gesehenBis', '');
+  const ungesehen = frische.filter(x => x.f.datum > gesehen);
+  const fahnenText = (() => {
+    const n = ungesehen.filter(x => x.f.art === 'neu').length, a = ungesehen.length - n;
+    return [n ? `${n} neue Methode${n > 1 ? 'n' : ''}` : '', a ? `${a} aktualisiert` : ''].filter(Boolean).join(' · ');
+  })();
   app.innerHTML = `
     <section class="held">
       <div>
         <h1>Finde die <b>passende Methode</b><br>für dein <span class="pink">Handlungsprodukt</span>.</h1>
         <p>Methodenkarten mit Anleitung, Tools und Tipps – und für jedes bewertbare Produkt das passende Bewertungsraster.</p>
+        ${ungesehen.length ? `<button type="button" class="fahne fahne-zeile" data-fahne title="Anzeigen">✨ ${fahnenText}</button>` : ''}
       </div>
-      <div class="held-bild"><img src="assets/baum-gross.png" alt=""></div>
+      <div class="held-bild"><img src="assets/baum-gross.png" alt="">
+        ${ungesehen.length ? `<button type="button" class="fahne" data-fahne title="Anzeigen">✨ ${fahnenText}</button>` : ''}</div>
     </section>
     <div id="freigabe-slot"></div>
     <div class="suche"><input id="suche" type="search" placeholder="Suchen: Podcast, Gruppenarbeit, GarageBand, Präsentation …" value="${esc(zustand.suche)}" aria-label="Methoden durchsuchen"></div>
@@ -246,6 +274,7 @@ function seiteStart() {
       </div>
       <div class="filter-gruppe">
         <button class="chip ${zustand.nurRaster ? 'an' : ''}" data-raster="1">📊 Mit Bewertungsraster</button>
+        ${frische.length ? `<button class="chip ${zustand.nurNeu ? 'an' : ''}" data-neu="1">✨ Neu & aktualisiert <small>(${frische.length})</small></button>` : ''}
       </div>
     </div>
     <div class="treffer" id="treffer"></div>
@@ -290,6 +319,7 @@ function seiteStart() {
       if (zustand.team === 'allein' && m.team.min > 1) return false;
       if (zustand.team === 'gruppe' && m.team.max < 2) return false;
       if (zustand.nurRaster && !m.raster) return false;
+      if (zustand.nurNeu && !frisch(m)) return false;
       if (zustand.niveau && (m.niveau || 2) !== zustand.niveau) return false;
       if (freigabeAktiv && !fg.ids.includes(m.id)) return false;
       if (!q) return true;
@@ -305,7 +335,7 @@ function seiteStart() {
         <div class="mkarte-kopf"><div class="mkarte-icon">${m.icon || '🧰'}</div>
           <div><h3>${esc(m.titel)}</h3><div class="unter">${esc(m.untertitel || '')}</div></div></div>
         <p>${esc(m.kurz || '')}</p>
-        <div class="knopf-reihe"><span class="pille" style="--p-farbe:${k.farbe}">${k.name}</span><span class="pille grau">${blattSVG(m, 'blatt-mini')}${niveau(m).name}</span>${m.raster ? '<span class="pille grau">📊 Raster</span>' : ''}</div>
+        <div class="knopf-reihe">${frischPille(frisch(m))}<span class="pille" style="--p-farbe:${k.farbe}">${k.name}</span><span class="pille grau">${blattSVG(m, 'blatt-mini')}${niveau(m).name}</span>${m.raster ? '<span class="pille grau">📊 Raster</span>' : ''}</div>
         <div class="mkarte-fuss">
           <span title="Arbeitsaufwand">${skala(m.aufwand, 5, '🔨')}</span>
           <span title="Teamgröße">${teamText(m.team)}</span>
@@ -317,8 +347,13 @@ function seiteStart() {
 
   $('#suche').addEventListener('input', e => { zustand.suche = e.target.value; zeichneKarten(); });
   app.onclick = e => {
-    const c = e.target.closest('[data-kat],[data-team],[data-aufwand],[data-raster],[data-fg],[data-niveau]');
+    if (e.target.closest('[data-fahne]')) {
+      speicher.schreib('gesehenBis', frische.reduce((x, y) => y.f.datum > x ? y.f.datum : x, gesehen));
+      zustand.nurNeu = true; seiteStart(); $('#treffer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+    }
+    const c = e.target.closest('[data-kat],[data-team],[data-aufwand],[data-raster],[data-fg],[data-niveau],[data-neu]');
     if (c) {
+      if (c.dataset.neu) zustand.nurNeu = !zustand.nurNeu;
       if (c.dataset.kat !== undefined) zustand.kat = c.dataset.kat || null;
       if (c.dataset.team) zustand.team = c.dataset.team;
       if (c.dataset.aufwand) zustand.aufwandMax = +c.dataset.aufwand;
@@ -404,6 +439,7 @@ function kopfHTML(m, aktionen = '') {
     <div class="mkopf-zeile"><div><h1>${esc(m.titel)}</h1><div class="untertitel">${esc(m.untertitel || '')}</div></div><div class="icon-gross" aria-hidden="true">${m.icon || ''}</div></div>
     <dl class="mkopf-meta">
       <dt>… eignet sich für</dt><dd>${esc(m.eignetSich)}</dd>
+      ${(f => f ? `<dt>${f.art === 'neu' ? 'Neu' : 'Aktualisiert'}</dt><dd>${frischPille(f)} <small>${f.art === 'neu' ? 'seit' : 'am'} ${datumKurz(f.datum)}${f.hinweis ? ' – ' + esc(f.hinweis) : ''}</small></dd>` : '')(frisch(m))}
       <dt>Schwierigkeit</dt><dd><span class="niveau-text" style="--n-farbe:${niveau(m).farbe}">${niveau(m).name}</span></dd>
       <dt>Arbeitsaufwand</dt><dd>${skala(m.aufwand, 5, '🔨')}</dd>
       <dt>Teammitglieder</dt><dd>${teamIcons(m.team)} <small>(${teamText(m.team)})</small></dd>
@@ -1063,6 +1099,11 @@ function seiteEditor(id) {
             ${feldHTML('untertitel', 'zeile', 'Untertitel')}
             ${feldHTML('kurz', 'zeile', 'Kurzbeschreibung (Karte in der Übersicht)')}
             ${feldHTML('eignetSich', 'md', '… eignet sich für')}
+            <div class="kasten ed-frisch">
+              <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="ed-aktualisiert" ${id === 'neu' ? 'disabled' : ''}> <span>Beim Veröffentlichen als „aktualisiert“ markieren</span></label>
+              <small>${id === 'neu' ? 'Neue Methoden erscheinen automatisch 30 Tage lang als „Neu“ und im Fähnchen auf der Startseite.' : `Erscheint dann 30 Tage lang als „↻ Aktualisiert“ und im Fähnchen auf der Startseite. Nur bei echten inhaltlichen Änderungen nutzen, nicht bei Tippfehlern.${d.aktualisiert ? ` Zuletzt markiert: ${datumKurz(d.aktualisiert)}.` : ''}${d.angelegt ? ` Angelegt: ${datumKurz(d.angelegt)}.` : ''}`}</small>
+              ${id === 'neu' ? '' : feldHTML('aktualisiertHinweis', 'zeile', 'Was ist neu? (optional, z. B. „Video ergänzt“)')}
+            </div>
             <div class="feld-reihe">
               <label class="feld">Art<select data-pfad="kategorie" data-art="zeile">${Object.entries(KAT).map(([k, v]) => `<option value="${k}" ${d.kategorie === k ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
               <label class="feld">Schwierigkeit<select data-pfad="niveau" data-art="zahl">${Object.entries(NIV).map(([n, v]) => `<option value="${n}" ${(d.niveau || 2) === +n ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
@@ -1147,6 +1188,8 @@ function seiteEditor(id) {
       if (!d.titel.trim()) { toast('Bitte einen Titel eingeben'); return; }
       if (!d.id) d.id = d.titel.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'methode-' + Date.now();
       if (d.raster && (+d.raster.gewichte.fach + +d.raster.gewichte.methode) !== 100) { toast('Fach- und Methodenkompetenz müssen zusammen 100 % ergeben'); return; }
+      if (!d.angelegt && id === 'neu') d.angelegt = jetzt();
+      if ($('#ed-aktualisiert')?.checked) d.aktualisiert = jetzt();
       $('#ed-speichern').disabled = true;
       P.speichereMethode(d).then(() => { toast('Veröffentlicht'); location.hash = '#/m/' + d.id; })
         .catch(e => { $('#ed-speichern').disabled = false; fehlerToast(e); });

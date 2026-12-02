@@ -481,7 +481,9 @@ P.importiereMethoden = async (log) => {
   let n = 0;
   for (const [i, m] of window.METHODEN.entries()) {
     if (vorhanden.has(m.id)) { log(`· ${m.titel} ist schon vorhanden`); continue; }
-    await graph(`/sites/${s}/lists/${l}/items`, { method: 'POST', body: JSON.stringify({ fields: { Title: m.titel, MethodeId: m.id, Daten: JSON.stringify(m), Reihenfolge: i + 1 } }) });
+    // „Neu“ zählt ab dem Import in SharePoint
+    const neu = { ...m, angelegt: new Date().toISOString() };
+    await graph(`/sites/${s}/lists/${l}/items`, { method: 'POST', body: JSON.stringify({ fields: { Title: m.titel, MethodeId: m.id, Daten: JSON.stringify(neu), Reihenfolge: i + 1 } }) });
     log(`＋ ${m.titel}`); n++;
   }
   return n;

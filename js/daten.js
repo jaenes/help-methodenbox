@@ -355,7 +355,7 @@ window.METHODEN = [
 
   /* ------------------------------------------------------------ LERNÜBERSICHT */
   {
-    id: 'lernuebersicht', titel: 'Lernübersicht', untertitel: 'Alles Wichtige auf einen Blick', icon: '🗺️', kategorie: 'lernen',
+    id: 'lernuebersicht', titel: 'Lernübersicht', untertitel: 'Alles Wichtige auf einen Blick', icon: '🗺️', kategorie: 'lernen', angelegt: '2026-12-02',
     kurz: 'Den Stoff eines Themas selbst ordnen, verdichten und auf einem Blatt visualisieren – ohne KI.',
     eignetSich: 'Die Vorbereitung auf Klassenarbeiten und Klausuren, das Zusammenführen verstreuter Mitschriften, das Wiederholen am Ende einer Unterrichtsreihe',
     aufwand: 3, niveau: 1, team: { min: 1, max: 1 },
@@ -723,7 +723,7 @@ window.METHODEN = [
 
   /* ------------------------------------------------------------ ELEVATOR PITCH */
   {
-    id: 'elevator-pitch', titel: 'Elevator Pitch', untertitel: 'Überzeugen in 60 Sekunden', icon: '🛗', kategorie: 'produkt',
+    id: 'elevator-pitch', titel: 'Elevator Pitch', untertitel: 'Überzeugen in 60 Sekunden', icon: '🛗', kategorie: 'produkt', angelegt: '2026-12-02',
     kurz: 'Eine Idee, ein Produkt oder dich selbst in höchstens einer Minute auf den Punkt bringen und überzeugen.',
     eignetSich: 'Geschäfts- und Projektideen vorstellen, sich im Bewerbungsgespräch oder Praktikum kurz vorstellen, Ergebnisse von Gruppenarbeiten knapp präsentieren, Standpunkte in Diskussionen vertreten',
     aufwand: 2, niveau: 2, team: { min: 1, max: 1 },

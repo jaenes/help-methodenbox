@@ -102,6 +102,18 @@ h1, h2, h3, h4 { font-family: var(--schrift-titel); line-height: 1.15; margin: 0
   radial-gradient(circle at 30% 25%, rgba(254,1,118,.16), transparent 55%), radial-gradient(circle at 75% 80%, rgba(79,216,203,.22), transparent 55%), var(--flaeche);
   box-shadow: var(--schatten); display: grid; place-items: center; }
 .held-bild img { width: 62%; }
+.held-bild { position: relative; }
+.fahne { position: absolute; top: 14px; right: -10px; transform: rotate(6deg); background: var(--pink); color: #fff; border: 0; border-radius: 999px 999px 999px 6px; padding: 7px 14px; font-family: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.2; box-shadow: 0 6px 18px rgba(254,1,118,.35); cursor: pointer; max-width: 220px; text-align: left; animation: fahne-wippen 2.6s ease-in-out infinite; }
+.fahne:hover { transform: rotate(3deg) scale(1.04); animation: none; }
+@keyframes fahne-wippen { 0%, 100% { transform: rotate(6deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .fahne { animation: none; } }
+.fahne-zeile { display: none; }
+@media (max-width: 900px) { .fahne-zeile { display: inline-block; position: static; margin-top: 14px; max-width: none; } }
+.pille.frisch { font-weight: 700; }
+.pille.frisch.neu { background: var(--pink); color: #fff; }
+.pille.frisch.aktualisiert { background: color-mix(in srgb, var(--tuerkis) 30%, var(--flaeche)); color: var(--text); }
+.ed-frisch { margin: 4px 0 14px; display: grid; gap: 6px; }
+.ed-frisch small { color: var(--text-3); }
 
 .suche { position: relative; margin: 28px 0 14px; }
 .suche input { width: 100%; padding: 16px 20px 16px 52px; border-radius: 16px; border: 1px solid var(--linie); background: var(--flaeche);
