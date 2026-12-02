@@ -866,6 +866,78 @@ window.METHODEN = [
     },
   },
 
+  /* ------------------------------------------------------------ NETFLIX-METHODE */
+  {
+    id: 'netflix', titel: 'Netflix-Methode', untertitel: 'Dein Thema als Serie', icon: '📺', kategorie: 'produkt', angelegt: '2026-12-02',
+    kurz: 'Ein Thema wie eine Serie auf einer Streaming-Seite aufbereiten – mit Überblick, Episoden, Trailer, ähnlichen Titeln und Details.',
+    eignetSich: 'Abschluss einer Lernsituation, Abläufe und Prozesse in Schritten (z. B. Beschaffung, Pflegeprozess), biblische oder historische Erzählungen, Fallbeispiele, Lernübersichten vor einer Prüfung',
+    aufwand: 3, niveau: 1, team: { min: 1, max: 4 },
+    tags: ['Netflix', 'Serie', 'Streaming', 'PowerPoint', 'Vorlage', 'Episoden', 'Zusammenfassen', 'Vergleichen', 'Lernsituation'],
+    bloecke: [
+      { typ: 'text', text: 'Du scrollst durch eine Streaming-App und entscheidest in Sekunden, ob dich eine Serie interessiert. Titel, Kurzbeschreibung, Episoden, Trailer – alles ist so gebaut, dass du schnell verstehst, worum es geht.\n\nGenau das machst du mit deinem Thema: Du verwandelst es in eine Serie. Dafür nutzt du eine **PowerPoint-Vorlage mit fünf Seiten**. Jede Seite verlangt von dir eine andere Denkleistung: **zusammenfassen, gliedern, auf den Punkt bringen, vergleichen und einordnen**.' },
+      { typ: 'tabelle', titel: 'Die fünf Seiten der Vorlage', kopf: ['Seite', 'In der Vorlage', 'Das machst du'], zeilen: [
+        ['**1. Overview**', 'Titel, Jahr, Altersfreigabe, Beschreibung, „Starring“, „Genre“, „This Show is“', 'Fasse dein Thema in 3–5 Sätzen zusammen. Der Titel ist deine Kernaussage. Statt der Altersfreigabe trägst du Lernfeld oder Lehrjahr ein.'],
+        ['**2. Episodes**', 'Staffel mit vier Episoden (Bild, Titel, Beschreibung)', 'Gliedere dein Thema in vier Teile in sinnvoller Reihenfolge. Jede Beschreibung enthält mindestens einen Fachbegriff und erklärt, warum diese Episode wichtig ist. Bei Bedarf und in Rücksprache mit deiner Lehrkraft kannst du diese Seite kopieren und damit mehr Episoden erstellen.'],
+        ['**3. Trailers & More**', 'Ein großes Bild oder Video mit Trailer-Titel', 'Ein Bild, ein Zitat oder ein Kurzvideo (max. 60 Sekunden), das neugierig macht und die wichtigste Aussage zeigt.'],
+        ['**4. More Like This**', 'Vier ähnliche Titel mit Beschreibung', 'Nenne vier verwandte Themen, Fälle oder Erzählungen und begründe jeweils, was sie mit deinem Thema gemeinsam haben und worin sie sich unterscheiden.'],
+        ['**5. Details**', 'Cast, Genres, „This Show is“', '**Cast** = beteiligte Personen, Rollen oder Institutionen. **Genres** = Fachgebiete oder Lernfelder. **This Show is** = drei Eigenschaften deines Themas, jede mit einem Satz begründet.'],
+      ]},
+      { typ: 'text', titel: 'Drei Beispiele', text: '**Einzelhandel: Beschaffung**\n- **Overview:** „Wer gut vergleicht, kauft günstiger“ – ein Azubi bestellt Ware für eine Aktion\n- **Episodes:** Bezugsquellen finden · Anfrage · quantitativer und qualitativer Angebotsvergleich · Bestellung\n- **More Like This:** Waren annehmen und prüfen · Lagerhaltung · ein Angebotsvergleich aus dem eigenen Betrieb\n- **Cast:** Einkauf, Lieferer, Abteilungsleitung\n\n**Pflege: ein Fall**\n- **Overview:** „Frau B. will nach Hause“ – Pflegeprozess bei einer älteren Patientin nach einem Sturz\n- **Episodes:** Informationen sammeln · Pflegeprobleme und Ziele · Maßnahmen · Evaluation\n- **More Like This:** ein ähnlicher Fall in der ambulanten Pflege · Sturzprophylaxe · Entlassmanagement\n- **Cast:** Patientin, Angehörige, Pflegeteam, Physiotherapie\n\n**Religion: Jona**\n- **Overview:** „Weglaufen klappt nicht“ – ein Prophet flieht vor seinem Auftrag\n- **Episodes:** Der Auftrag · Die Flucht · Im Bauch des Fisches · Ninive und der Streit mit Gott\n- **More Like This:** Ruth · Zachäus · eine heutige Geschichte vom Neuanfang\n- **Cast:** Jona, die Seeleute, die Menschen in Ninive, Gott' },
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Vorlage öffnen und Thema klären', text: 'Lade die Vorlage aus dem Teams-Ordner. Kläre mit deiner Lehrkraft, welche **Pflichtinhalte** auf jeden Fall vorkommen müssen.', warum: 'Die Vorlage gibt die Form vor, deine Lehrkraft den Inhalt. Wer die Pflichtinhalte kennt, verzettelt sich nicht in der Gestaltung.' },
+        { titel: 'Episoden zuerst planen', text: 'Beginne mit **Seite 2**. Teile dein Thema in vier Episoden und lege die Reihenfolge fest. Erst danach schreibst du den Overview.', warum: 'Wer gliedert, muss verstehen, was zusammengehört und was aufeinander aufbaut. Der Overview gelingt leichter, wenn die Teile feststehen.' },
+        { titel: 'Texte selbst schreiben', text: 'Ersetze jeden Platzhaltertext durch eigene Sätze. Kein „Lorem ipsum“ darf übrig bleiben. Jede Episode: **2–4 Sätze, mindestens ein Fachbegriff, eine Begründung**.', warum: 'Kurze Texte zwingen dich, das Wichtigste auszuwählen. Genau das wird bewertet – nicht, wie viel du schreibst.' },
+        { titel: 'Ähnliche Titel begründen', text: 'Suche für „More Like This“ vier verwandte Themen oder Fälle. Schreibe zu jedem: **Was ist gleich? Was ist anders?**', warum: 'Vergleichen ist die anspruchsvollste Aufgabe in der Vorlage. Hier zeigst du, dass du dein Thema einordnen und übertragen kannst.' },
+        { titel: 'Bilder einsetzen', text: 'Ersetze die Platzhalterbilder (siehe Seite „Directions“ in der Vorlage). Nutze **eigene Fotos, Zeichnungen oder Bilder mit freier Lizenz** und gib die Quelle an.', warum: 'Ein passendes Bild unterstützt die Aussage. Fremde Bilder ohne Erlaubnis zu verwenden, verletzt Urheberrechte – auch in der Schule.' },
+        { titel: 'Prüfen und vorstellen', text: 'Prüfe deine Seiten mit dem Bewertungsraster. Stelle deine Serie in **3 Minuten** vor und beantworte Rückfragen.', warum: 'Beim Vorstellen merkst du, ob deine Serie ohne Erklärung verständlich ist. Die Rückfragen zeigen, ob du mehr weißt, als auf den Folien steht.' },
+      ]},
+      { typ: 'tipp', titel: 'Tipps', text: '- **Titel wie eine echte Serie:** kurz, neugierig machend, aber inhaltlich richtig.\n- **„Starring“ sinnvoll nutzen:** Wer sind die wichtigsten Akteure deines Themas?\n- **Folien 2 und 4 sind der Kern:** Hier steckt die meiste Denkarbeit, hier lohnt sich die meiste Zeit.\n- **Trailer optional als Video:** Ein 60-Sekunden-Video kannst du in Folie 3 einbetten.' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Platzhaltertext oder „Lorem ipsum“ stehen lassen.\n- Viel Zeit für Bilder, wenig für Inhalte.\n- Episoden ohne Reihenfolge oder ohne Fachbegriffe.\n- „More Like This“ ohne Begründung, nur eine Liste.\n- Bilder ohne Quelle.' },
+      { typ: 'auftrag', text: '- Lade die Vorlage und kläre die Pflichtinhalte.\n- Gestalte alle fünf Seiten mit eigenen Texten und Bildern.\n- Begründe in „More Like This“ jede Ähnlichkeit.\n- Stelle deine Serie in 3 Minuten vor und beantworte Rückfragen.\n- Gib die Datei mit Quellenangaben ab.' },
+      { typ: 'merke', titel: 'Vorlage', text: '**Netflix-Vorlage (PowerPoint)** im Teams-Ordner der Klasse.' },
+    ],
+    verwandt: ['lernuebersicht', 'praesentation', 'mindmap'],
+    raster: {
+      gewichte: { fach: 75, methode: 25 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Gliederung der Episoden', gewicht: 2, stufen: [
+          'Vier Episoden in schlüssiger Reihenfolge; jede mit Fachbegriff und Begründung; zusammen ergeben sie das ganze Thema',
+          'Vier sinnvolle Episoden, Reihenfolge schlüssig, Fachbegriffe überwiegend vorhanden',
+          'Episoden erkennbar, Reihenfolge teilweise beliebig, Begründungen knapp',
+          'Episoden überschneiden sich oder fehlen; kaum Fachbegriffe',
+          'Episoden ohne erkennbaren Zusammenhang',
+          'Keine Gliederung erkennbar oder Platzhalter nicht ersetzt',
+        ]},
+        { bereich: 'methode', titel: 'Vergleich in „More Like This“', gewicht: 1, stufen: [
+          'Vier passende verwandte Themen; Gemeinsamkeiten und Unterschiede jeweils treffend begründet',
+          'Passende Themen, Begründungen überwiegend treffend',
+          'Themen passend, Begründungen oberflächlich',
+          'Themen teils unpassend, kaum Begründung',
+          'Nur eine Liste ohne Begründung',
+          'Seite nicht bearbeitet',
+        ]},
+        { bereich: 'methode', titel: 'Verdichtung und Gestaltung', gewicht: 1, stufen: [
+          'Overview und Trailer bringen das Thema auf den Punkt; Bilder passend, alle mit Quelle; keine Platzhalter mehr',
+          'Gute Verdichtung; Bilder passend, Quellen weitgehend vollständig',
+          'Verdichtung erkennbar, stellenweise zu lang; einzelne Quellen fehlen',
+          'Texte zu lang oder zu knapp; Bilder ohne Bezug oder ohne Quelle',
+          'Kaum eigene Texte; Platzhalter teilweise stehen gelassen',
+          'Vorlage weitgehend unverändert',
+        ]},
+        { bereich: 'methode', titel: 'Vorstellung und Rückfragen', ebene: 'einzeln', gewicht: 1, stufen: [
+          'Serie frei und verständlich in 3 Minuten vorgestellt; Rückfragen sicher und fachlich begründet beantwortet',
+          'Gut vorgestellt; Rückfragen überwiegend sicher beantwortet',
+          'Verständlich vorgestellt, teils abgelesen; Rückfragen teilweise beantwortet',
+          'Überwiegend abgelesen; Rückfragen nur oberflächlich beantwortet',
+          'Kaum verständlich; Rückfragen kaum beantwortet',
+          'Keine Vorstellung',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026), Inhalt und Raster von der Redaktion vorgegeben. Fach 75 % / Methode 25 %.',
+    },
+  },
+
   /* ------------------------------------------------------------ ERKLÄRVIDEO */
   {
     id: 'erklaervideo', titel: 'Erklärvideo', untertitel: 'Simple Show & Legetechnik', icon: '🎬', kategorie: 'produkt',
