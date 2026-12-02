@@ -587,6 +587,72 @@ window.METHODEN = [
     raster: null,
   },
 
+  /* ------------------------------------------------------------ LERNPLAKAT */
+  {
+    id: 'lernplakat', titel: 'Lernplakat', untertitel: 'Das Wichtigste groß an die Wand', icon: '🖍️', kategorie: 'produkt', angelegt: '2026-12-02',
+    kurz: 'Die wichtigsten Inhalte eines Themas in Stichpunkten, Bildern und Symbolen auf ein großes Plakat bringen – zum Vorstellen und zum Lernen im Vorbeigehen.',
+    eignetSich: 'Ergebnisse sichern, Regeln, Abläufe und Schemata verinnerlichen, Kurzvorträge unterstützen, Galeriegang im Klassenraum, erster Einstieg in die Plakatgestaltung vor Wandzeitung oder wissenschaftlichem Poster',
+    aufwand: 2, niveau: 1, team: { min: 1, max: 3 },
+    tags: ['Lernplakat', 'Plakat', 'Sicherung', 'Visualisieren', 'Stichpunkte', 'Galeriegang', 'Gestaltung', 'Papier und Stifte'],
+    bloecke: [
+      { typ: 'text', text: 'Ein **Lernplakat** ist ein großes Merkblatt: Es zeigt die wichtigsten Inhalte eines Themas so, dass man sie **auf einen Blick** erfasst. Dahinter steckt eine einfache Idee: **Was man oft sieht, prägt sich ein.** Hängt das Plakat im Klassenraum, verarbeitest du den Stoff jedes Mal kurz, wenn dein Blick darauf fällt.\n\nDas Lernplakat ist die **einfachste Form** der Plakatmethoden. Wer mehr Text zum Selbstlesen braucht, macht eine **Wandzeitung**; wer Forschungsergebnisse zeigt, ein **wissenschaftliches Poster**.' },
+      { typ: 'tabelle', titel: 'Zwei Einsatzarten', kopf: ['', 'Plakat zum Vortrag', 'Plakat zum Selbstlesen (Galeriegang)'], zeilen: [
+        ['**Text**', 'Sehr wenig – nur Stichworte, du erklärst den Rest', 'Etwas mehr – die Stichpunkte müssen ohne dich verständlich sein'],
+        ['**Lesbar aus**', 'der letzten Reihe', 'ca. 1–2 Metern'],
+        ['**Reihenfolge**', 'wie in deinem Vortrag', 'klar erkennbar, z. B. durch Nummern oder Pfeile'],
+      ]},
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Inhalt erarbeiten und sammeln', text: 'Sammle Informationen und Bilder aus Heft, Lehrbuch, Fachbüchern oder verlässlichen Internetseiten. Notiere die **Quellen**.', warum: 'Ein Lernplakat sichert, was du verstanden hast. Was du vorher nicht erarbeitet hast, kannst du auf dem Plakat auch nicht sinnvoll verdichten.' },
+        { titel: 'Stichpunkte herausschreiben', text: 'Schreibe die wichtigsten Aussagen als **Stichpunkte** heraus – keine ganzen Sätze. Streiche alles, was nicht unbedingt nötig ist.', warum: 'Kurze Stichpunkte liest man im Vorbeigehen. Beim Kürzen entscheidest du, was wirklich wichtig ist – das ist schon Lernen.' },
+        { titel: 'In höchstens vier Unterthemen ordnen', text: 'Fasse die Stichpunkte zu **höchstens vier Unterthemen** zusammen und gib jedem eine kurze Unterüberschrift. Lege die Reihenfolge fest.', warum: 'Mehr als vier Blöcke kann das Auge auf einem Plakat kaum unterscheiden. Die Ordnung zeigt, wie die Inhalte zusammenhängen.' },
+        { titel: 'Bilder und Symbole auswählen', text: 'Wähle pro Unterthema **ein Bild, eine Skizze oder ein Symbol** mit kurzer Bildunterschrift. Eigene Zeichnungen sind ausdrücklich erwünscht. Fremde Bilder nur mit Quelle.', warum: 'Bilder verankern Inhalte im Gedächtnis und lockern das Plakat auf. Ein gutes Bild versteht man auf einen Blick.' },
+        { titel: 'Layout mit Bleistift skizzieren', text: 'Schreibe die **Überschrift groß** oben oder in die Mitte (Unterthemen dann strahlenförmig außen herum). Lege Bilder probeweise auf und skizziere die Aufteilung mit Bleistift und Lineal. Prüfe aus ein paar Schritten Abstand, ob alles lesbar ist.', warum: 'Mit Bleistift kannst du noch verschieben. Ein Entwurf verhindert, dass dir am Ende der Platz ausgeht oder alles in eine Ecke rutscht.' },
+        { titel: 'Fertigstellen und aufhängen', text: 'Ziehe alles mit dickem Filzstift nach, klebe die Bilder fest auf und radiere die Hilfslinien weg. Name, Klasse und Quellen auf die Rückseite. Hängt die Plakate dort auf, wo ihr oft hinschaut – und lasst sie **einige Wochen** hängen.', warum: 'Ein sauber fertiges Plakat wirkt und hält. Erst durch das wiederholte Hinsehen entfaltet das Lernplakat seine Wirkung.' },
+      ]},
+      { typ: 'tipp', titel: 'Gestaltungsregeln', text: '- **Hochformat** für kurze Merksätze, **Querformat** für Abläufe nebeneinander.\n- **Kontrast:** heller Untergrund mit dunklen Stiften oder umgekehrt.\n- **Wenige Farben** (2–3), die zusammenpassen; Leuchtfarben nur für das Allerwichtigste.\n- **Weißraum lassen:** Lieber weniger Inhalt als ein überladenes Plakat.\n- **Blickfang:** eine große Überschrift, ein starkes Bild, Symbole statt Aufzählungszeichen (z. B. Pfeile, Häkchen, Ausrufezeichen).' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Ganze Sätze oder abgeschriebene Textabschnitte.\n- Zu viele Unterthemen, Farben oder Schriftarten.\n- Schrift zu klein – aus der Entfernung nicht lesbar.\n- Bilder ohne Bezug, ohne Bildunterschrift oder ohne Quelle.\n- Bleistiftlinien und lose Ecken stehen gelassen.' },
+      { typ: 'auftrag', text: '- Erarbeite die Inhalte deines Themas und notiere deine Quellen.\n- Verdichte sie zu Stichpunkten in höchstens vier Unterthemen.\n- Gestalte ein Lernplakat (mind. DIN A3) mit Überschrift, Stichpunkten und mindestens einem Bild oder Symbol pro Unterthema.\n- Stelle dein Plakat kurz vor oder präsentiere es im Galeriegang.' },
+      { typ: 'merke', titel: 'Material', text: 'Bunter Plakatkarton oder Papier (DIN A3 oder A2), dicke und dünne Filzstifte, Bleistift, Lineal, Radiergummi, Schere, Kleber, ausgedruckte oder selbst gezeichnete Bilder.' },
+      { typ: 'links', titel: 'Zum Weiterlesen', links: [
+        { titel: 'Methodenkartei der Uni Oldenburg: Lernplakat', url: 'https://www.methodenkartei.uni-oldenburg.de/methode/lernplakat/' },
+        { titel: 'Studyflix: Wie gestalte ich ein Plakat? (Anleitung und Checkliste)', url: 'https://studyflix.de/deutsch/wie-gestalte-ich-ein-plakat-6256?topic_id=284' },
+        { titel: 'Studyflix: Wie gestalte ich ein Plakat? (Video, ca. 5 Min.)', url: 'https://studyflix.de/deutsch/wie-gestalte-ich-ein-plakat-6256/video' },
+      ]},
+    ],
+    verwandt: ['wandzeitung', 'poster', 'lernuebersicht'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Auswahl und Verdichtung', gewicht: 2, stufen: [
+          'Nur das Wesentliche, treffend in Stichpunkten verdichtet; nichts Wichtiges fehlt',
+          'Wesentliches gut ausgewählt, Stichpunkte überwiegend knapp',
+          'Auswahl erkennbar, stellenweise zu ausführlich oder lückenhaft',
+          'Viel Nebensächliches oder ganze Sätze; Wichtiges fehlt teilweise',
+          'Kaum verdichtet, abgeschriebener Text',
+          'Keine erkennbare Auswahl',
+        ]},
+        { bereich: 'methode', titel: 'Gliederung und Layout', gewicht: 1, stufen: [
+          'Klare Überschrift, höchstens vier sinnvoll geordnete Unterthemen; ausgewogene Aufteilung mit Weißraum',
+          'Gut gegliedert, Aufteilung überwiegend ausgewogen',
+          'Gliederung erkennbar, Aufteilung teils ungleichmäßig',
+          'Gliederung kaum erkennbar, Plakat wirkt überladen oder leer',
+          'Ungeordnet, keine Unterthemen erkennbar',
+          'Keine Gliederung',
+        ]},
+        { bereich: 'methode', titel: 'Visualisierung und Lesbarkeit', gewicht: 1, stufen: [
+          'Bilder und Symbole unterstützen den Inhalt gezielt, mit Bildunterschrift und Quelle; aus der Entfernung gut lesbar; wenige, stimmige Farben',
+          'Passende Bilder; gut lesbar; Farben stimmig',
+          'Bilder vorhanden, Bezug nicht immer klar; Lesbarkeit stellenweise eingeschränkt',
+          'Kaum Bilder oder ohne Bezug; Schrift oft zu klein; zu viele Farben',
+          'Schwer lesbar, keine Visualisierung',
+          'Nicht lesbar',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026). Bewusst einfach gehalten (Niveau Einstieg). Bei Vorstellung im Plenum bietet sich das Mini-Kolloquium an.',
+    },
+  },
+
   /* ------------------------------------------------------------ WANDZEITUNG */
   {
     id: 'wandzeitung', titel: 'Wandzeitung', untertitel: 'Das Poster zum Selbstlesen', icon: '📰', kategorie: 'produkt',
@@ -611,7 +677,7 @@ window.METHODEN = [
       ]},
       { typ: 'tipp', titel: 'Tipp', text: 'Plant das Layout erst mit losen Teilen oder einer Skizze. Kleben ist endgültig – Verschieben nicht.' },
     ],
-    verwandt: ['poster', 'internetrecherche', 'kanban'],
+    verwandt: ['lernplakat', 'poster', 'internetrecherche', 'kanban'],
     raster: {
       gewichte: { fach: 75, methode: 25 },
       kriterien: [
