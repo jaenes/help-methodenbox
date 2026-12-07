@@ -654,6 +654,87 @@ window.METHODEN = [
     },
   },
 
+  /* ------------------------------------------------------------ FLYER */
+  {
+    id: 'flyer', titel: 'Flyer', untertitel: 'Informieren auf einem Blatt', icon: '📄', kategorie: 'produkt', angelegt: '2026-12-07',
+    kurz: 'Ein Thema für eine bestimmte Zielgruppe auf einem gefalteten DIN-A4-Blatt aufbereiten – verständlich, knapp und so gestaltet, dass man ihn mitnehmen will.',
+    eignetSich: 'Kunden- und Patienteninformation, Werbung für Aktionen und Angebote, Elterninformation, Beratung zu Gesundheit und Prävention, Rechte und Pflichten in der Ausbildung – überall, wo Fachwissen bei Laien ankommen soll',
+    aufwand: 3, niveau: 2, team: { min: 1, max: 3 },
+    tags: ['Flyer', 'Faltblatt', 'Zielgruppe', 'Patienteninformation', 'Elterninformation', 'Werbung', 'Canva', 'Word', 'Gestaltung'],
+    bloecke: [
+      { typ: 'text', text: 'Flyer liegen überall: in der Arztpraxis, an der Kasse, im Kindergarten. Die meisten wandern ungelesen in den Müll. Ein guter Flyer dagegen sagt in wenigen Sekunden, **worum es geht**, **warum es mich betrifft** und **was ich jetzt tun kann**.\n\nGenau das ist deine Aufgabe: Du bringst Fachwissen aus dem Unterricht so auf ein Blatt, dass eine bestimmte Zielgruppe es versteht und nutzt. Dafür musst du dein Thema gut kennen – denn nur wer es verstanden hat, kann es einfach erklären.' },
+      { typ: 'bild', src: 'assets/flyer.webp', alt: 'Vier gefaltete Flyer zum Thema Bluthochdruck: Titelseite „Bluthochdruck – Werte verstehen“ mit blauem Wellenmotiv, aufgeklappte Innenseiten mit den Abschnitten „Zwei Blutdruckwerte“, „Richtig messen“, „Warum messen?“ und „Werte im Blick“.', unterschrift: 'Beispiel: Ein Wickelfalz-Flyer zum Thema Bluthochdruck – außen ein Titel mit einem Satz, innen drei Kernpunkte, je Seite einer.' },
+      { typ: 'tabelle', titel: 'Flyer, Plakat oder Wandzeitung?', kopf: ['', 'Plakat', 'Wandzeitung', 'Flyer'], zeilen: [
+        ['**Wo?**', 'hängt an der Wand', 'hängt an der Wand', 'wird mitgenommen'],
+        ['**Lesedauer**', 'Sekunden im Vorbeigehen', 'mehrere Minuten vor Ort', 'Sekunden für die Titelseite, Minuten zu Hause'],
+        ['**Inhalt**', 'eine Botschaft', 'ausführliche Information', 'eine Botschaft außen, Informationen innen, Handlung am Ende'],
+        ['**Typischer Fehler**', 'zu viel Text', 'zu wenig Struktur', 'Fachtext statt Zielgruppensprache'],
+      ]},
+      { typ: 'tabelle', titel: 'Der Seitenplan – sechs Seiten auf einem Blatt', kopf: ['Seite', 'Aufgabe', 'Leitfrage'], zeilen: [
+        ['**Titelseite**', 'Aufmerksamkeit wecken', 'Warum sollte meine Zielgruppe den Flyer mitnehmen? Titel, Bild, ein Satz.'],
+        ['**Innenseiten (3)**', 'Informieren', 'Was muss die Zielgruppe wissen? Höchstens drei Kernpunkte, je Seite einer.'],
+        ['**Klappseite**', 'Vertiefen oder Beispiel zeigen', 'Was ist ein typischer Fall, ein Tipp, eine häufige Frage?'],
+        ['**Rückseite**', 'Handlung und Kontakt', 'Was soll die Zielgruppe jetzt tun? Wohin kann sie sich wenden? Quellen und Impressum.'],
+      ]},
+      { typ: 'text', titel: 'Drei Beispiele', text: '**Einzelhandel**\n- **Lernfeld:** Kaufleute im Einzelhandel, LF 5 Werben und den Verkauf fördern\n- **Zielgruppe:** Kundschaft eines Marktes der Erde GmbH\n- **Titel:** „Regional schmeckt’s besser – unsere Aktionswoche“\n- **Fachkern:** Werbebotschaft, Preisangaben, zulässige Werbeaussagen\n- **Handlung am Ende:** Aktionszeitraum, Coupon\n\n**Gesundheit**\n- **Lernfeld:** Medizinische Fachangestellte, LF 11 Patienten bei der Prävention begleiten\n- **Zielgruppe:** Patientinnen und Patienten im Wartezimmer\n- **Titel:** „Vorsorge: Fünf Minuten, die sich lohnen“\n- **Fachkern:** Vorsorgeangebot, Ablauf, wer es nutzen kann\n- **Handlung am Ende:** Termin vereinbaren\n\n**Soziales**\n- **Lernfeld:** Erzieher/-in, S-SP-4 Bildungsarbeit in den Bildungsbereichen (Sprache)\n- **Zielgruppe:** Eltern einer Kita\n- **Titel:** „Sprechen lernt man beim Spielen“\n- **Fachkern:** Sprachentwicklung, Alltagssituationen zur Förderung\n- **Handlung am Ende:** drei Tipps für zu Hause' },
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Zielgruppe und Ziel festlegen', text: 'Notiere: Wer liest den Flyer? Was weiß diese Person schon? Was soll sie danach wissen oder tun? Lass **Zielgruppe und Pflichtinhalte** von deiner Lehrkraft freigeben.', warum: 'Ein Flyer für alle erreicht niemanden. Wer die Zielgruppe kennt, weiß, welche Wörter, Beispiele und Bilder passen.' },
+        { titel: 'Inhalte recherchieren und auswählen', text: 'Sammle Fachwissen aus dem Unterricht und geprüften Quellen. Wähle dann **höchstens drei Kernpunkte** aus. Alles andere streichst du.', warum: 'Auswählen ist die eigentliche Denkleistung. Du musst entscheiden, was für die Zielgruppe wirklich wichtig ist – dafür musst du das Thema verstanden haben.' },
+        { titel: 'Dummy falten und Seitenplan machen', text: 'Falte ein leeres DIN-A4-Blatt wie den fertigen Flyer. Beschrifte jede Seite mit ihrer Aufgabe aus dem Seitenplan. Prüfe, in welcher Reihenfolge man die Seiten beim Auffalten sieht.', warum: 'Beim Falten verrutschen Seiten leicht: Die Titelseite landet innen, die Rückseite in der Mitte. Der Dummy verhindert diesen Fehler, bevor du gestaltest.' },
+        { titel: 'Texte schreiben', text: 'Schreibe **in eigenen Worten** für deine Zielgruppe: kurze Sätze, Fachwörter erklären oder ersetzen, Zwischenüberschriften, Aufzählungen. Prüfe Zahlen und Aussagen, besonders bei Gesundheit, Preisen und Recht.', warum: 'Laien lesen Flyer nicht Wort für Wort, sondern überfliegen sie. Fehler in Fachangaben können bei Gesundheit oder Werbung echte Folgen haben.' },
+        { titel: 'Gestalten', text: 'Lege den Flyer in Canva oder Word mit einer Flyer-Vorlage an. **Höchstens zwei Schriften, Fließtext mindestens 10 pt**, starker Kontrast, genug Rand an den Falzen. Bilder nur mit Erlaubnis oder freier Lizenz, mit Quelle.', warum: 'Gestaltung entscheidet, ob der Flyer überhaupt gelesen wird. Bilder und Texte anderer zu verwenden, ohne zu fragen, verletzt Urheberrechte.' },
+        { titel: 'Testen und begründen', text: 'Drucke den Flyer aus, falte ihn und gib ihn jemandem, der zur Zielgruppe passt. Frage: Was hast du verstanden? Was würdest du jetzt tun? Schreibe danach eine **halbe Seite Begründung**: Zielgruppe, Auswahl der Inhalte, Gestaltungsentscheidungen, Änderungen nach dem Test.', warum: 'Ob ein Flyer funktioniert, zeigt erst die Zielgruppe. In der Begründung zeigst du, dass deine Entscheidungen durchdacht sind – und nicht nur aus einer Vorlage stammen.' },
+      ]},
+      { typ: 'tools', titel: 'Tools', tools: [
+        { name: 'Canva', plus: ['Mit dem Education-Account kostenlos', 'Viele Flyer-Vorlagen, auch als Faltflyer', 'Gemeinsames Arbeiten im Team'], achtung: ['KI-Bilder und KI-Texte kennzeichnen'], tipp: 'Vorlage nur als Startpunkt – Farben, Schriften und Aufbau an deine Zielgruppe anpassen.' },
+        { name: 'Word', plus: ['Auf allen Schulgeräten vorhanden', 'Flyer-Vorlagen unter „Neu“ suchen', 'Querformat mit drei Spalten genügt'] },
+      ]},
+      { typ: 'tipp', titel: 'Tipps', text: '- **Titelseite wie ein Schaufenster:** ein Bild, ein Titel, ein Satz – mehr nicht.\n- **Sie oder du?** Sprich deine Zielgruppe so an, wie sie es erwartet.\n- **Aufzählungen statt Absätze:** Drei Punkte liest man, zehn überfliegt man.\n- **Testdruck:** Am Bildschirm wirkt alles größer als auf Papier.' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Fachtext aus dem Unterricht kopiert statt für die Zielgruppe geschrieben.\n- Zu viel Inhalt, kein Weißraum.\n- Titelseite falsch platziert, weil kein Dummy gefaltet wurde.\n- Keine Handlung am Ende: Die Leserin weiß nicht, was sie tun soll.\n- Bilder ohne Quelle, Werbeaussagen oder Gesundheitsangaben ungeprüft.' },
+      { typ: 'auftrag', text: '- Lege Zielgruppe, Ziel und Pflichtinhalte fest und lass sie freigeben.\n- Recherchiere, wähle höchstens drei Kernpunkte und falte einen Dummy.\n- Gestalte deinen Flyer und teste ihn mit einer Person aus der Zielgruppe.\n- Gib den Flyer als PDF, die halbe Seite Begründung und deine Quellen ab.' },
+    ],
+    verwandt: ['wandzeitung', 'poster', 'internetrecherche'],
+    raster: {
+      gewichte: { fach: 75, methode: 25 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Zielgruppenbezug und Botschaft', gewicht: 2, stufen: [
+          'Botschaft auf der Titelseite sofort klar; Sprache, Beispiele und Bilder passen genau zur Zielgruppe; klare Handlung am Ende',
+          'Botschaft klar; Sprache überwiegend zielgruppengerecht; Handlung am Ende vorhanden',
+          'Botschaft erkennbar; Sprache teils zu fachlich oder zu allgemein; Handlung angedeutet',
+          'Botschaft unscharf; Fachtext ohne Bezug zur Zielgruppe; keine Handlung',
+          'Keine Botschaft erkennbar; Zielgruppe nicht berücksichtigt',
+          'Kein Zielgruppenbezug, Inhalt unverständlich',
+        ]},
+        { bereich: 'methode', titel: 'Aufbau und Seitenlogik', gewicht: 1, stufen: [
+          'Alle Seiten erfüllen ihre Aufgabe; Reihenfolge beim Auffalten stimmt; höchstens drei klar gegliederte Kernpunkte',
+          'Seiten überwiegend passend; Reihenfolge stimmt; Kernpunkte gut gegliedert',
+          'Seitenaufgaben teilweise vermischt; Gliederung erkennbar',
+          'Seiten ohne klare Aufgabe oder in falscher Reihenfolge; zu viele Punkte',
+          'Kaum Struktur; Inhalte zufällig verteilt',
+          'Kein Flyer-Aufbau erkennbar',
+        ]},
+        { bereich: 'methode', titel: 'Gestaltung und Lesbarkeit', gewicht: 1, stufen: [
+          'Gut lesbar, klare Hierarchie, Weißraum, höchstens zwei Schriften; alle Bilder passend und mit Quelle',
+          'Gut lesbar, Gestaltung stimmig; Bildquellen weitgehend vollständig',
+          'Lesbar, aber voll; Gestaltung teils uneinheitlich; einzelne Quellen fehlen',
+          'Schwer lesbar (zu klein, zu wenig Kontrast); Bilder ohne Bezug oder ohne Quelle',
+          'Kaum lesbar; Gestaltung behindert das Verständnis',
+          'Unlesbar oder unvollständig',
+        ]},
+        { bereich: 'methode', titel: 'Begründung der Entscheidungen', gewicht: 1, stufen: [
+          'Zielgruppe, Auswahl, Gestaltung und Änderungen nach dem Test schlüssig begründet',
+          'Entscheidungen überwiegend schlüssig begründet; Test ausgewertet',
+          'Begründung vorhanden, aber teils allgemein; Test kaum ausgewertet',
+          'Begründung oberflächlich; kein Test',
+          'Begründung beschreibt nur, was zu sehen ist',
+          'Keine Begründung abgegeben',
+        ]},
+      ],
+      pruefen: 'Neue Methodenkarte (Dez. 2026). „Begründung der Entscheidungen“ sichert ab, dass der Flyer nicht nur aus einer Vorlage oder mit KI entstanden ist, und hilft bei Gruppenarbeit, Anteile zu erkennen. Bei Gruppen Mini-Kolloquium zuschalten oder die Begründung einzeln schreiben lassen und „Begründung der Entscheidungen“ auf Einzelbewertung stellen. Bei Werbe- und Gesundheitsflyern fachliche Angaben besonders prüfen.',
+    },
+  },
+
   /* ------------------------------------------------------------ WANDZEITUNG */
   {
     id: 'wandzeitung', titel: 'Wandzeitung', untertitel: 'Das Poster zum Selbstlesen', icon: '📰', kategorie: 'produkt',
@@ -678,7 +759,7 @@ window.METHODEN = [
       ]},
       { typ: 'tipp', titel: 'Tipp', text: 'Plant das Layout erst mit losen Teilen oder einer Skizze. Kleben ist endgültig – Verschieben nicht.' },
     ],
-    verwandt: ['lernplakat', 'poster', 'internetrecherche', 'kanban'],
+    verwandt: ['lernplakat', 'flyer', 'poster', 'internetrecherche'],
     raster: {
       gewichte: { fach: 75, methode: 25 },
       kriterien: [
