@@ -99,6 +99,11 @@ const FACH_ALLE = [
   { ref: 'f-quellen', gewicht: 1 },
 ];
 
+/* Ausleihbares Material der Schule – wird in Multimedia-Methoden als Tool-Kachel eingeblendet */
+const AUSLEIHE_MIKRO = { name: '🎙️ Ansteckmikrofone (2 Sets)', plus: ['Klarer Ton, auch in halligen Räumen', 'Zwei Sprecher:innen gleichzeitig – ideal für Interviews und Dialoge', 'Für Podcast, Erklärvideo und Screencast'], achtung: ['Ausleihe über deine Lehrkraft – rechtzeitig reservieren', 'Vorher Akkus laden und eine Probeaufnahme machen', 'Mikro fest anstecken, damit es nicht an der Kleidung reibt'], tipp: 'Probeaufnahme mit Kopfhörern anhören, bevor ihr richtig loslegt' };
+const AUSLEIHE_GREENSCREEN = { name: '🟩 Greenscreen', plus: ['Hintergrund frei wählbar – Grafik, Folie oder ein Ort passend zum Thema', 'Bild in Bild: Du erscheinst vor deiner Präsentation oder deinem Screencast', 'Special Effects, z. B. Wetterbericht, Zeitreise oder Nachrichtenstudio'], achtung: ['Ausleihe über deine Lehrkraft – rechtzeitig reservieren', 'Keine grüne Kleidung tragen', 'Gleichmäßig ausleuchten und ca. 1 m Abstand zum Tuch halten, damit keine Schatten entstehen'], tipp: 'In iMovie (iPad) den Clip auf das Hintergrundbild legen und „Greenscreen/Bluescreen“ wählen' };
+const ausleihe = (...tools) => ({ typ: 'tools', titel: 'An der Schule ausleihbar', tools });
+
 window.METHODEN = [
   /* ------------------------------------------------------------ PODCAST */
   {
@@ -106,7 +111,7 @@ window.METHODEN = [
     kurz: 'Ein Thema als Audio-Beitrag aufbereiten – mit Skript, Sprechertraining und Schnitt.',
     eignetSich: 'News, Gesprächssituationen in Fremdsprachen, Grammatik, Diskussions-Situationen, Erklärungen (z. B. Bio/Ethik: Organspende), arbeitsteilige Gruppenarbeit',
     aufwand: 4, niveau: 2, team: { min: 2, max: 4 },
-    tags: ['Audio', 'Sprechen', 'Rhetorik', 'GarageBand', 'Audacity', 'Gruppenarbeit'],
+    tags: ['Ansteckmikrofon', 'Audio', 'Sprechen', 'Rhetorik', 'GarageBand', 'Audacity', 'Gruppenarbeit'],
     bloecke: [
       { typ: 'text', text: 'Ob Bill und Tom Kaulitz oder die Geißens – sie alle nehmen mittlerweile ihre eigenen Podcasts auf, und ihre Zuhörerschaft wächst stetig. Der Podcast liegt voll im Trend und eignet sich daher auch als Handlungsprodukt für euch.' },
       { typ: 'text', titel: 'Warum Podcast?', text: 'Er ist immer wieder anhörbar, ermöglicht einen einfachen Zugang mit dem Smartphone und es ist nur wenig technisches Equipment nötig. Durch das eigene Erarbeiten der Inhalte müsst ihr weniger für die Leistungsnachweise lernen – und nebenbei entsteht eine auditive Zusammenfassung und ein Rhetoriktraining.' },
@@ -121,6 +126,7 @@ window.METHODEN = [
         { name: 'Audacity', plus: ['Kostenlos für Windows, Mac, Linux', 'Alternative für Android-Nutzer'] },
       ]},
       { typ: 'tipp', titel: 'Tipps für die Aufnahme', text: '- Sorgt für ein ruhiges Aufnahmeumfeld\n- Legt iPad/iPhone/Mikrofon in die Mitte – mit gleichem Abstand zu allen\n- Testet vorher die Aufnahmequalität' },
+      ausleihe(AUSLEIHE_MIKRO),
       { typ: 'links', titel: 'Material', links: [
         { titel: 'GarageBand-Tutorial', url: 'https://qr1.at' },
         { titel: 'Hörspielbox – Themenmusik und Jingles', url: 'https://hoerspielbox.de' },
@@ -174,7 +180,7 @@ window.METHODEN = [
     kurz: 'Lösungswege oder Software Schritt für Schritt per Bildschirmaufnahme erklären.',
     eignetSich: 'Komplexe Lösungswege in Mathe, BWL, VWL, Erklärungen zu Software',
     aufwand: 4, niveau: 2, team: { min: 1, max: 4 },
-    tags: ['Video', 'Erklärvideo', 'Bildschirmaufnahme', 'GoodNotes', 'iMovie'],
+    tags: ['Ansteckmikrofon', 'Greenscreen', 'Video', 'Erklärvideo', 'Bildschirmaufnahme', 'GoodNotes', 'iMovie'],
     bloecke: [
       { typ: 'zitat', text: 'Ein Screencast ist eine Video-Aufzeichnung, die die Abläufe bei der Verwendung von Software am Computer-Bildschirm wiedergibt und gegebenenfalls beschreibt. So, wie ein Screenshot eine einzelne Aufnahme des Bildschirms ist, ist der Screencast eine Folge solcher Bilder.', quelle: 'nach Wikipedia' },
       { typ: 'text', text: 'Ein Screencast eignet sich nicht nur, um Software zu erklären, sondern auch, um **Lösungswege nachvollziehbar** darzustellen.' },
@@ -185,6 +191,7 @@ window.METHODEN = [
         { titel: 'Speichern', text: 'Speichere deinen Screencast als **MOV- oder MP4-Datei**.' },
       ]},
       { typ: 'tipp', titel: 'Bildschirmaufnahme auf dem iPad aktivieren', text: 'Die Screencast-Funktion ist in jedem Apple-Gerät vorhanden: **Einstellungen → Kontrollzentrum** und über das **+** das Steuerelement **Bildschirmaufnahme** hinzufügen.' },
+      ausleihe(AUSLEIHE_MIKRO, AUSLEIHE_GREENSCREEN),
       { typ: 'links', titel: 'Video', links: [
         { titel: 'Video nachträglich mit iMovie vertonen', url: 'https://www.youtube.com/watch?v=l9Ua6VqzGW0' },
       ]},
@@ -1168,7 +1175,7 @@ window.METHODEN = [
     kurz: 'Ein Fachthema mit gezeichneten Figuren und Symbolen in einem kurzen Video erklären.',
     eignetSich: 'Erklärvideos zu Fachthemen, Präsentationen zu Projekten, Schulungen und Einführungen in neue Themengebiete – überall, wo Komplexes einfach werden soll',
     aufwand: 3, niveau: 2, team: { min: 1, max: 4 },
-    tags: ['Video', 'Legetechnik', 'Simpleshow', 'Storyboard', 'Feynman', 'Skript'],
+    tags: ['Ansteckmikrofon', 'Greenscreen', 'Video', 'Legetechnik', 'Simpleshow', 'Storyboard', 'Feynman', 'Skript'],
     bloecke: [
       { typ: 'text', text: 'Bei der **Simple Show** (auch Legetechnik) legst du gezeichnete Figuren, Symbole und Begriffe vor der Kamera aus und erklärst dazu. So werden auch komplexe Themen anschaulich.' },
       { typ: 'tabelle', titel: 'Wie viel Zeit brauche ich?', kopf: ['Arbeitsschritt', 'Zeit'], zeilen: [
@@ -1197,6 +1204,7 @@ window.METHODEN = [
         ['**Summe**', '', '', '', ''],
       ]},
       { typ: 'tipp', titel: 'Digitale Alternative', text: 'Auf **simpleshow.com** kannst du nach Anmeldung kostenlos digitale Erklärvideos erstellen. Aber Vorsicht: Die kostenlose Variante ist stark eingeschränkt und lässt dir deutlich weniger kreative Freiheit als Stift und Papier.' },
+      ausleihe(AUSLEIHE_MIKRO, AUSLEIHE_GREENSCREEN),
       { typ: 'links', titel: 'Videos', links: [
         { titel: 'Die Feynman-Methode', url: 'https://www.youtube.com/watch?v=ge6u-u-22OM' },
         { titel: 'Erklärvideo in Legetechnik', url: 'https://www.youtube.com/watch?v=pYkrFIxQBIA' },
