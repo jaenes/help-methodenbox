@@ -586,3 +586,7 @@ tr.bereich.kollo td { background: color-mix(in srgb, var(--gelb) 30%, var(--flae
   .fb-kommentar b { display: block; font-size: 8pt; color: var(--text-3); margin-bottom: .5mm; }
   .d-fuss { margin-top: 6mm; font-size: 8pt; color: var(--text-3); display: flex; justify-content: space-between; }
 }
+
+/* Übernahme aus HeLP Desk (Konsolidierung) */
+.ueb-hinweis { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--akzent-zart, rgba(233, 48, 119, .12)); font-size: 14px; }
+.ueb-wahl { display: flex; flex-wrap: wrap; gap: 8px; }

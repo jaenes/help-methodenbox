@@ -575,12 +575,21 @@ function rasterAnsicht(m) {
 
   // Formular: Einzel- oder Gruppenbewertung (Eingaben bleiben beim Umschalten erhalten)
   let bfArt = null, bfWerte = null;
+  // Übernahme aus HeLP Desk (Konsolidierung): Namen, Gruppe und Inhalte der Lernaufgabe vorbelegen
+  let uebInhalte = null, uebText = '';
+  if (lehr && modus === 'bewerten' && zustand.uebernahme) {
+    const u = zustand.uebernahme; zustand.uebernahme = null;
+    formular = 'neu'; bfArt = u.namen.length > 1 ? 'gruppe' : 'einzeln'; bfWerte = { gruppe: u.gruppe, namen: u.namen.join('\n') };
+    uebInhalte = u.inhalte.length ? u.inhalte : null;
+    uebText = `Aus HeLP Desk${u.titel ? ` · „${u.titel}“` : ''}${uebInhalte ? ` – ${uebInhalte.length} inhaltliche Aspekte kommen als „Festgelegte Inhalte“ in diese Bewertung (dein Raster bleibt, wie es ist).` : ''}`;
+  }
   const startFormular = b => {
     const bearbeiten = formular === 'namen' && b;
     const art = bfArt || (bearbeiten ? (b.mitglieder.length > 1 ? 'gruppe' : 'einzeln') : speicher.lies('bewArt', 'einzeln'));
     const w = bfWerte || { gruppe: bearbeiten ? b.gruppe : '', namen: bearbeiten ? b.mitglieder.map(x => x.name).join('\n') : '' };
     const einzelArt = art === 'einzeln';
     return `<div class="kasten bew-start"><h4>${bearbeiten ? (einzelArt ? 'Bewertung bearbeiten' : 'Gruppe bearbeiten') : 'Neue Bewertung'}</h4>
+      ${uebText && !bearbeiten ? `<p class="ueb-hinweis">🎤 ${esc(uebText)}</p>` : ''}
       <div class="formular">
         <div class="segment bf-art">${[['einzeln', '👤 Einzelbewertung'], ['gruppe', '👥 Gruppenbewertung']].map(([k, t]) => `<button type="button" class="${art === k ? 'an' : ''}" data-bfart="${k}">${t}</button>`).join('')}</div>
         ${einzelArt
@@ -761,12 +770,13 @@ function rasterAnsicht(m) {
         b.mitglieder = namen.map(n => b.mitglieder.find(x => x.name === n) || { name: n, ...leer() });
       } else {
         const neu = { id: Date.now().toString(36), gruppe, datum: new Date().toISOString(), raster: kopie(r), kolloquium: kolloStandard(), gemeinsam: leer(), mitglieder: namen.map(n => ({ name: n, ...leer() })) };
+        if (uebInhalte) { neu.raster.inhalte = [...uebInhalte]; uebInhalte = null; uebText = ''; }
         liste.unshift(neu); aktiv = neu.id;
       }
       reiter = bew().mitglieder.length > 1 ? 'gruppe' : 0;
       formular = null; bfArt = bfWerte = null; sichere(); zeichne();
     });
-    $('#bf-abbr')?.addEventListener('click', () => { formular = null; bfArt = bfWerte = null; zeichne(); });
+    $('#bf-abbr')?.addEventListener('click', () => { formular = null; bfArt = bfWerte = null; uebInhalte = null; uebText = ''; zeichne(); });
     const b = bew();
     if (!b || formular) return;
     const ks = bewKs(b), einzel = b.mitglieder.length === 1;
@@ -1307,6 +1317,50 @@ async function seiteEinrichten() {
 /* =====================================================================
    ÜBER DIE METHODENBOX
    ===================================================================== */
+/* =====================================================================
+   ÜBERNAHME AUS HeLP DESK: #/uebernahme/<base64url-JSON>
+   { v: 1, methode, gruppe, titel, namen: [], inhalte: [] } – Konsolidierung einer Lernaufgabe bewerten.
+   Die Namen stehen nur im Link-Anker (geht an keinen Server) und werden sofort aus der Adresse entfernt.
+   ===================================================================== */
+const normTitel = t => String(t || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-zäöüß0-9]/g, '');
+function uebernahmeLesen(b64) {
+  try {
+    const t = b64.replace(/-/g, '+').replace(/_/g, '/');
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t + '==='.slice((t.length + 3) % 4)), c => c.charCodeAt(0))));
+    const liste = v => (Array.isArray(v) ? v : []).map(x => String(x ?? '').trim()).filter(Boolean).slice(0, 60);
+    return { methode: String(d.methode || '').trim(), gruppe: String(d.gruppe || '').trim(), titel: String(d.titel || '').trim(), namen: [...new Set(liste(d.namen))], inhalte: liste(d.inhalte) };
+  } catch { return null; }
+}
+function methodeZuTitel(titel) {
+  const n = normTitel(titel); if (!n) return null;
+  const mit = alleMethoden().filter(m => m.raster);
+  return mit.find(m => normTitel(m.titel) === n) || mit.find(m => { const t = normTitel(m.titel); return Math.min(t.length, n.length) > 4 && (t.startsWith(n) || n.startsWith(t)); }) || null;
+}
+function seiteUebernahme(b64) {
+  if (b64) {
+    const d = uebernahmeLesen(b64);
+    history.replaceState(null, '', location.pathname + location.search + '#/uebernahme');
+    letzterHash = location.hash;
+    if (!d) { navigation(''); $('#app').innerHTML = '<div class="leer">Der Link aus HeLP Desk ist unvollständig. Öffne ihn bitte noch einmal aus HeLP Desk.</div>'; return; }
+    zustand.uebernahme = d;
+  }
+  const d = zustand.uebernahme;
+  navigation('');
+  if (!d) { $('#app').innerHTML = '<div class="leer">Nichts zu übernehmen. <a href="#/">Zur Übersicht</a></div>'; return; }
+  if (zustand.rolle !== 'lehrkraft') {
+    $('#app').innerHTML = `<div class="leer">Bewerten können nur Lehrkräfte. Melde dich als Lehrkraft an und öffne den Link aus HeLP Desk danach noch einmal.</div>`; return;
+  }
+  const m = methodeZuTitel(d.methode);
+  if (m) { location.hash = `#/m/${m.id}/raster/bewerten`; return; }
+  const mit = alleMethoden().filter(x => x.raster).sort((a, b) => a.titel.localeCompare(b.titel, 'de'));
+  $('#app').innerHTML = `<div class="kasten" style="max-width:760px;margin:24px auto">
+      <h4>Bewertung aus HeLP Desk</h4>
+      <p><b>${esc(d.gruppe || 'Konsolidierung')}</b>${d.titel ? ` – ${esc(d.titel)}` : ''}<br><span style="color:var(--text-2)">${esc(d.namen.join(', ') || 'ohne Namen')}</span></p>
+      <p>${d.methode ? `Für „${esc(d.methode)}“ gibt es in der Methodenbox kein Bewertungsraster.` : 'Die Methode ist nicht angegeben.'} Wähle ein Raster – Namen${d.inhalte.length ? ' und inhaltliche Aspekte' : ''} werden übernommen.</p>
+      <div class="ueb-wahl">${mit.map(x => `<a class="knopf geist" href="#/m/${esc(x.id)}/raster/bewerten">${esc(x.icon || '')} ${esc(x.titel)}</a>`).join('')}</div>
+    </div>`;
+}
+
 function seiteUeber() {
   navigation('ueber');
   const n = alleMethoden().length;
@@ -1336,6 +1390,7 @@ function route() {
   $('.kopf').hidden = false; $('.fuss').hidden = false;
   const teile = (location.hash.replace(/^#\/?/, '') || '').split('/').filter(Boolean);
   if (teile[0] === 'm' && teile[1]) { zustand.rasterStart = teile[3] === 'bewerten' ? 'bewerten' : null; zustand.bewStart = teile[4] || null; seiteMethode(teile[1], teile[2] || 'methode'); }
+  else if (teile[0] === 'uebernahme') seiteUebernahme(teile[1]);
   else if (teile[0] === 'editor' && teile[1]) seiteEditor(teile[1]);
   else if (teile[0] === 'druck' && methode(teile[1])) { seiteMethode(teile[1]); druckeMethode(methode(teile[1]), true, null, true); }
   else if (teile[0] === 'drucken' && methode(teile[1])) {
@@ -1356,6 +1411,9 @@ window.addEventListener('hashchange', () => {
 
 /* ---------------------------------------------------------------- Start */
 (async () => {
+  // Übernahme aus HeLP Desk über eine Anmeldung (Weiterleitung zu Microsoft) hinweg retten – danach sofort wieder löschen
+  const UEB = 'methodenbox-uebernahme';
+  if (location.hash.startsWith('#/uebernahme/')) sessionStorage.setItem(UEB, location.hash.slice('#/uebernahme/'.length));
   const app = $('#app');
   const meldung = t => { app.innerHTML = `<div class="leer lade"><span class="lade-punkt"></span>${esc(t)}</div>`; };
   meldung('Methodenbox wird geladen …');
@@ -1372,6 +1430,7 @@ window.addEventListener('hashchange', () => {
   }
   if (P.modus === 'm365') zustand.rolle = P.rolleMax; // nach der Anmeldung in der eigenen Rolle starten
   rollenwahlEinrichten();
+  { const u = sessionStorage.getItem(UEB); sessionStorage.removeItem(UEB); if (u && !location.hash.startsWith('#/uebernahme/')) { history.replaceState(null, '', location.pathname + location.search + '#/uebernahme/' + u); letzterHash = location.hash; } }
   if (P.hinweise.length && P.rolleMax === 'redaktion') setTimeout(() => toast(P.hinweise[0]), 400);
   route();
 })();
