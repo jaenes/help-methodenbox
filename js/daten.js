@@ -1201,7 +1201,7 @@ window.METHODEN = [
       { typ: 'achtung', titel: 'Typische Fehler', text: '- Nur das Ergebnis vorlesen, ohne Lösungsweg.\n- Fachbegriffe benutzen, ohne sie zu erklären.\n- Eine Lösung vortragen, die du selbst nicht verstanden hast (z. B. von KI oder abgeschrieben).\n- Das Ergebnis nicht überprüfen.\n- Zu schnell, ohne Rückfragen an die Klasse.' },
       { typ: 'auftrag', text: '- Wähle (oder erhalte) eine Aufgabe aus dem HeLP-Plan und löse sie vollständig.\n- Bereite deine Erklärung nach den sieben Schritten vor (Stichwortzettel genügt).\n- Stelle die Aufgabe der Klasse vor und zeige, wie du dein Ergebnis überprüft hast.\n- Nenne die Hilfen, die du genutzt hast.\n- Sichere das Verständnis mit einer Kontrollfrage oder einer kleinen Variante der Aufgabe.' },
     ],
-    verwandt: ['ki-verifizieren', 'praesentation', 'lernuebersicht'],
+    verwandt: ['screencast', 'erklaervideo', 'praesentation', 'elevator-pitch', 'ki-verifizieren'],
     raster: {
       gewichte: { fach: 50, methode: 50 },
       kriterien: [
