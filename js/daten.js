@@ -1169,6 +1169,80 @@ window.METHODEN = [
     },
   },
 
+  /* ------------------------------------------------------------ LÖSUNGSWEG PRÄSENTIEREN */
+  {
+    id: 'loesungsweg', titel: 'Lösungsweg präsentieren', untertitel: 'Aufgaben aus dem HeLP-Plan gemeinsam sichern', icon: '🧑‍🏫', kategorie: 'lernen', angelegt: '2026-12-19',
+    kurz: 'Du erklärst deinen Mitschüler:innen eine Aufgabe aus dem HeLP-Plan: worum es geht, wie man vorgeht, wie die Lösung entsteht und woran man erkennt, dass sie stimmt.',
+    eignetSich: 'Sicherung von Arbeitsblättern und Aufgaben aus dem HeLP-Plan, Besprechung von Übungs- und Rechenaufgaben, Fallaufgaben und Textanalysen, Vorbereitung auf Klassenarbeiten – in allen Fächern',
+    aufwand: 2, niveau: 2, team: { min: 1, max: 2 },
+    tags: ['HeLP-Plan', 'Sicherung', 'Konsolidierung', 'Lösung', 'Lösungsweg', 'Arbeitsblatt', 'Lernen durch Lehren', 'Erklären', 'Verifizieren'],
+    bloecke: [
+      { typ: 'text', text: 'Im HeLP-Plan arbeitest du viele Aufgaben selbstständig. Damit am Ende **alle** die Inhalte sicher beherrschen, stellst du eine Aufgabe der Klasse vor – nicht als Lösung zum Abschreiben, sondern so, dass deine Mitschüler:innen **den Weg zur Lösung verstehen** und ihn bei der nächsten Aufgabe selbst gehen können.\n\nDabei lernst du selbst am meisten: Wer etwas erklären muss, merkt schnell, wo das eigene Verständnis noch Lücken hat. Das nennt man **Lernen durch Lehren**.' },
+      { typ: 'tabelle', titel: 'Der Ablauf auf einen Blick', kopf: ['Schritt', 'Leitfrage', 'So kannst du es sagen'], zeilen: [
+        ['**1. Aufgabe nahebringen**', 'Worum geht es, was ist verlangt?', '„In dieser Aufgabe geht es um … Wir sollen … (Operator: berechnen, erläutern, beurteilen …).“'],
+        ['**2. Vorwissen klären**', 'Was müssen wir schon können?', '„Was wisst ihr noch über …?“ – „Dafür brauchen wir …“'],
+        ['**3. Begriffe klarstellen**', 'Welche Fachbegriffe braucht man?', '„Unter … versteht man …“'],
+        ['**4. Herangehensweise erklären**', 'Wie geht man die Aufgabe an – und warum so?', '„Ich bin so vorgegangen, weil …“'],
+        ['**5. Lösungsweg zeigen**', 'Welche Schritte führen zum Ergebnis?', '„Zuerst …, dann …, daraus folgt …“'],
+        ['**6. Ergebnis prüfen**', 'Woran erkennen wir, dass es stimmt?', '„Ich habe mein Ergebnis überprüft, indem …“'],
+        ['**7. Hilfen vorstellen**', 'Was hat beim Lösen geholfen?', '„Geholfen hat mir … (Lehrbuch, Video, Tippkarte, KI …).“'],
+      ]},
+      { typ: 'schritte', titel: 'So gehst du vor', schritte: [
+        { titel: 'Aufgabe nahebringen', text: 'Zeige die Aufgabe (Dokumentenkamera, Tafel oder iPad am Beamer) und erkläre in eigenen Worten, **worum es geht** und **was verlangt ist**. Markiere den **Operator** (z. B. berechne, erläutere, beurteile) und die wichtigsten Angaben.', warum: 'Viele Fehler entstehen, weil die Aufgabe falsch verstanden wird. Wenn alle wissen, was gefragt ist, können sie deinem Lösungsweg folgen.' },
+        { titel: 'Vorwissen abklären', text: 'Frage die Klasse, was sie zum Thema schon weiß, oder fasse kurz zusammen, welches Wissen aus früheren Stunden gebraucht wird (z. B. eine Formel, ein Modell, ein Gesetz).', warum: 'Neues Wissen baut auf altem auf. Wer weiß, woran die Aufgabe anknüpft, versteht den Lösungsweg schneller – und du merkst, wo du genauer erklären musst.' },
+        { titel: 'Begriffe klarstellen', text: 'Erkläre die Fachbegriffe, die für die Aufgabe wichtig sind – kurz, mit einer Definition und, wenn möglich, einem Beispiel. Schreibe sie sichtbar an.', warum: 'Wenn ein Begriff unklar ist, bleibt die ganze Lösung unverständlich. Gemeinsame Definitionen sorgen dafür, dass alle über dasselbe sprechen.' },
+        { titel: 'Herangehensweise erklären', text: 'Bevor du rechnest oder schreibst: Erkläre deine **Strategie**. Wie bist du an die Aufgabe herangegangen? Warum hast du diesen Weg gewählt? Gab es andere Möglichkeiten?', warum: 'Die Herangehensweise lässt sich auf andere Aufgaben übertragen – das Ergebnis nicht. Genau das brauchen deine Mitschüler:innen für die nächste Aufgabe und die Klassenarbeit.' },
+        { titel: 'Lösungsweg zeigen', text: 'Zeige die Lösung **Schritt für Schritt** und begründe jeden Schritt. Mach Pausen und frag nach: „Ist das klar?“ Zeig ruhig auch, wo du selbst hängen geblieben bist und wie du weitergekommen bist.', warum: 'Wer nur das Ergebnis sieht, kann es abschreiben, aber nicht nachmachen. Die Zwischenschritte machen den Gedankengang sichtbar – auch die Stolperstellen.' },
+        { titel: 'Ergebnis verifizieren', text: 'Zeige, wie man prüft, ob das Ergebnis stimmt: **Probe** rechnen, auf **Plausibilität** prüfen (Kann das sein?), mit dem **Lösungsblatt oder einer Quelle** vergleichen, **typische Fehler** benennen.', warum: 'Ein Ergebnis ist erst sicher, wenn es überprüft ist. Wer Prüfmethoden kennt, findet eigene Fehler – in der Klassenarbeit gibt es kein Lösungsblatt.' },
+        { titel: 'Genutzte Hilfen vorstellen', text: 'Sag offen, was dir geholfen hat: Lehrbuch, Erklärvideo, Tippkarte, Mitschüler:in oder KI. Bei KI: Wofür hast du sie genutzt, und wie hast du die Antwort geprüft (siehe Karte *KI-Ergebnisse verifizieren*)?', warum: 'Gute Hilfen helfen auch anderen weiter. Wer offenlegt, was er genutzt hat, arbeitet ehrlich – und zeigt, dass er die Lösung trotzdem selbst verstanden hat.' },
+        { titel: 'Verständnis sichern', text: 'Beantworte Fragen der Klasse. Stelle zum Schluss **eine Kontrollfrage** oder eine kleine Variante der Aufgabe, die alle kurz selbst lösen. Alle übernehmen die Lösung in ihre Unterlagen.', warum: 'Erst wenn deine Mitschüler:innen eine ähnliche Aufgabe selbst lösen können, ist die Aufgabe wirklich gesichert.' },
+      ]},
+      { typ: 'tipp', titel: 'Tipps', text: '- **Erkläre für die Klasse, nicht für die Lehrkraft:** Stell dir vor, jemand hat bei der Aufgabe gefehlt.\n- **Sichtbar machen:** Schreib mit, zeig auf, markiere – Zuhören allein reicht nicht.\n- **Langsam bei den schweren Stellen**, zügig bei dem, was alle können.\n- **Fehler sind erlaubt:** Ein Fehler, den du findest und erklärst, hilft der Klasse mehr als eine glatte Lösung.' },
+      { typ: 'achtung', titel: 'Typische Fehler', text: '- Nur das Ergebnis vorlesen, ohne Lösungsweg.\n- Fachbegriffe benutzen, ohne sie zu erklären.\n- Eine Lösung vortragen, die du selbst nicht verstanden hast (z. B. von KI oder abgeschrieben).\n- Das Ergebnis nicht überprüfen.\n- Zu schnell, ohne Rückfragen an die Klasse.' },
+      { typ: 'auftrag', text: '- Wähle (oder erhalte) eine Aufgabe aus dem HeLP-Plan und löse sie vollständig.\n- Bereite deine Erklärung nach den sieben Schritten vor (Stichwortzettel genügt).\n- Stelle die Aufgabe der Klasse vor und zeige, wie du dein Ergebnis überprüft hast.\n- Nenne die Hilfen, die du genutzt hast.\n- Sichere das Verständnis mit einer Kontrollfrage oder einer kleinen Variante der Aufgabe.' },
+    ],
+    verwandt: ['ki-verifizieren', 'praesentation', 'lernuebersicht'],
+    raster: {
+      gewichte: { fach: 50, methode: 50 },
+      kriterien: [
+        ...FACH_ALLE,
+        { bereich: 'methode', titel: 'Aufgabe, Vorwissen und Begriffe erschließen', gewicht: 1, stufen: [
+          'Aufgabe und Operator verständlich erklärt; nötiges Vorwissen gezielt aktiviert; zentrale Begriffe treffend definiert',
+          'Aufgabe klar erklärt; Vorwissen und Begriffe überwiegend geklärt',
+          'Aufgabe erklärt; Vorwissen oder Begriffe nur teilweise geklärt',
+          'Aufgabe nur vorgelesen; Vorwissen und Begriffe kaum geklärt',
+          'Aufgabe unklar dargestellt; keine Begriffsklärung',
+          'Aufgabe nicht erschlossen',
+        ]},
+        { bereich: 'methode', titel: 'Herangehensweise und Lösungsweg', gewicht: 2, stufen: [
+          'Strategie begründet und übertragbar erklärt; Lösungsweg lückenlos, Schritt für Schritt nachvollziehbar',
+          'Strategie erklärt; Lösungsweg gut nachvollziehbar',
+          'Strategie angedeutet; Lösungsweg mit kleinen Lücken',
+          'Kaum Strategie; Lösungsweg sprunghaft oder schwer nachvollziehbar',
+          'Nur Ergebnis ohne erkennbaren Weg',
+          'Kein Lösungsweg dargestellt',
+        ]},
+        { bereich: 'methode', titel: 'Ergebnisse verifizieren und Hilfen offenlegen', gewicht: 1, stufen: [
+          'Ergebnis mit passender Methode überprüft (Probe, Plausibilität, Quelle); typische Fehler benannt; genutzte Hilfen offen und reflektiert vorgestellt',
+          'Ergebnis überprüft; Hilfen genannt',
+          'Überprüfung oberflächlich; Hilfen teilweise genannt',
+          'Kaum Überprüfung; Hilfen nicht genannt',
+          'Keine Überprüfung',
+          'Ergebnis falsch und ungeprüft übernommen',
+        ]},
+        { bereich: 'methode', titel: 'Verständlichkeit für die Mitschüler:innen', gewicht: 1, stufen: [
+          'Klasse durchgehend einbezogen; anschaulich visualisiert; Rückfragen sicher beantwortet; Verständnis mit Kontrollfrage gesichert',
+          'Gut verständlich; Klasse einbezogen; Fragen beantwortet',
+          'Überwiegend verständlich; wenig Rückbezug zur Klasse',
+          'Schwer zu folgen; kaum Visualisierung; Fragen nur teilweise beantwortet',
+          'Für die Klasse kaum verständlich',
+          'Nicht verständlich',
+        ]},
+      ],
+      pruefen: 'Neue Methode (Dez. 2026) zur Sicherung von HeLP-Plan-Aufgaben. Wird die Präsentation bewertet, bietet sich für Rückfragen das Mini-Kolloquium an. Bei Partnerarbeit „Verständlichkeit für die Mitschüler:innen“ ggf. auf Einzelbewertung stellen.',
+    },
+  },
+
   /* ------------------------------------------------------------ ERKLÄRVIDEO */
   {
     id: 'erklaervideo', titel: 'Erklärvideo', untertitel: 'Simple Show & Legetechnik', icon: '🎬', kategorie: 'produkt',
